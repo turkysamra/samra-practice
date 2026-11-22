@@ -377,6 +377,11 @@ tr.slate td{color:var(--bad);font-weight:700}
 /*../patch54.css*/.vpbtn{align-self:flex-start;margin-top:2px}.vpdone{font-size:.85em;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vpdone.on{color:var(--ok,#2e7d32);font-weight:600}.vpdone small{font-weight:400;color:var(--mut)}
 /*../patch55.css*/.vparm{background:var(--warnbg,#fbe9c6)!important;color:#7a4b00!important;border-color:#e0b04a!important}.vpcancel{margin-inline-start:8px}
 /*../patch56.css*/.vptr{display:block;font-weight:400;color:var(--mut);font-size:.85em}
+/*../patch57.css*/#pvbar{position:fixed;inset:auto 0 0 0;z-index:60;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px max(14px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:#2b2620;color:#fff;font-size:14px;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+#pvbar .pvb{display:flex;gap:8px}#pvbar .btn{background:#ffffff1a;color:#fff;border-color:#ffffff33}#pvbar .btn.pri{background:var(--gold,#a6803f);border-color:transparent}
+html.pvon body{padding-bottom:80px}
+#pvnav{position:fixed;z-index:61;inset:auto 12px 76px 12px;max-height:70vh;overflow:auto;background:var(--card,#fff);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.pvrow{display:flex;gap:8px;align-items:center;padding:6px 2px;font-size:15px}
 .copy{direction:ltr;user-select:all;color:var(--fg)}
 .pin{max-width:340px;margin:12dvh auto 0;text-align:center}
 .pin input{text-align:center;font-size:26px;letter-spacing:10px;direction:ltr}
@@ -396,7 +401,7 @@ tr.slate td{color:var(--bad);font-weight:700}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v68</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v69</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -900,6 +905,7 @@ async function init(){
   lang=ls.get('samraa_lang')||'ar';if(!LANGS[lang])lang='ar';applyLang();
   try{user=await claude.use('user')}catch(e){}
   try{db=await claude.use('db')}catch(e){}
+  if(db){dbDoc=db.doc.bind(db);db.doc=p=>{const r=dbDoc(p);if(asMgr){const no=async()=>{toast('👁️ وضع المعاينة — ما ينحفظ شي');throw new Error('preview')};r.set=no;r.update=no;r.delete=no}return r}}
   try{isAdmin=!!(user&&user.canEdit&&await user.canEdit());ownerFlag=!!(user&&user.isOwner&&await user.isOwner())}catch(e){isAdmin=false;ownerFlag=false}
   try{me=user&&user.me?await user.me():null;uid=user&&user.id?await user.id():(me&&me.id)}catch(e){}
   if(!window.claude){$('#main').innerHTML='<div class="msg rv">تعذّر تحميل الموقع — تأكد من الإنترنت<br><button class="btn pri" style="margin-top:10px" onclick="location.reload()">🔄 إعادة المحاولة</button></div>';reveal($('#main'));return}
@@ -914,7 +920,7 @@ async function init(){
   if(staff&&staff.lang&&LANGS[staff.lang]){lang=staff.lang;ls.set('samraa_lang',lang);applyLang()}
   myKey=staff?pkey(uid,staff):'';
   if(staff&&staff.rid&&isOwnerF()&&approval()==='pending'){try{await bindName(uid,staff.rid)}catch(e){}}
-  if(isAdmin){try{mgrMap=mg&&mg.exists?(mg.data()||{}):{}}catch(e){}meMgr=myMgr()}
+  if(isAdmin){try{mgrMap=mg&&mg.exists?(mg.data()||{}):{}}catch(e){}try{const n=await db.doc('plan/mgrnav').get();if(n.exists)applyMgrNav(n.data())}catch(e){}meMgr=myMgr()}
   try{const A=[a1,a2].filter(x=>x.exists).map(x=>x.data()).sort((a,b)=>b.ts-a.ts)[0];if(A&&Date.now()-A.ts<12*864e5)award=A}catch(e){}
   if(isOwnerF()&&roster.length)migrateSched().catch(()=>{});
   greet();
@@ -1243,7 +1249,24 @@ const MANAGERS=[
  {id:'turki',ar:'تركي',title:'مشرف وردية',home:'manager',staffMgr:true,nav:['review','staff','plan','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
 let forcePick=false,mgrMap={},meMgr=null,pvId=null;
 /* owner: identity is a local preview choice (default تركي); others: the mapping the owner confirmed */
-function myMgr(){if(isOwnerF())return mgrById('turki');return mgrById(mgrMap[uid])}
+function myMgr(){if(isOwnerF())return mgrById(asMgr||'turki');return mgrById(mgrMap[uid])}
+/* owner preview: see the site as another manager (nothing is saved while previewing) */
+let asMgr=null,dbDoc=null,rpc0=null;
+const NAVDEF={};MANAGERS.forEach(m=>NAVDEF[m.id]=[...m.nav]);
+const NAVALL=()=>ADMIN_NAV.flatMap(([,its])=>its.map(x=>x[0]));
+function applyMgrNav(d){for(const m of MANAGERS){if(m.id==='turki')continue;const L=d&&Array.isArray(d[m.id])?d[m.id].filter(x=>NAVALL().includes(x)):null;m.nav=L?L:[...NAVDEF[m.id]]}}
+function pvBar(){let b=document.getElementById('pvbar');if(!asMgr){if(b)b.remove();document.documentElement.classList.remove('pvon');return}
+  const m=mgrById(asMgr);if(!b){b=document.createElement('div');b.id='pvbar';document.body.appendChild(b)}document.documentElement.classList.add('pvon');
+  b.innerHTML=`<span>👁️ تشوف الموقع كـ<b>${esc(m.ar)}</b> — معاينة بس، ما ينحفظ شي</span><span class="pvb"><button type="button" class="btn sm" id="pv_nav">⚙️ صفحاته</button><button type="button" class="btn sm pri" id="pv_out">رجوع لحسابي</button></span>`;
+  b.querySelector('#pv_out').onclick=()=>go('asme');b.querySelector('#pv_nav').onclick=()=>pvNav()}
+function pvNav(){const m=mgrById(asMgr);if(!m)return;let w=document.getElementById('pvnav');if(w){w.remove();return}
+  w=document.createElement('div');w.id='pvnav';w.className='card stack';const sel=new Set(m.nav);
+  w.innerHTML=`<b>الصفحات اللي تطلع لـ${esc(m.ar)}</b>${ADMIN_NAV.map(([g,its])=>`<div class="sub" style="margin-top:6px">${esc(g)}</div>`+its.map(([id,ic,nm])=>`<label class="pvrow"><input type="checkbox" value="${id}" ${sel.has(id)?'checked':''}> ${ic} ${esc(nm)}</label>`).join('')).join('')}
+   <div class="edbar"><button type="button" class="btn pri" id="pvn_s">حفظ</button><button type="button" class="link" id="pvn_r">رجّع الافتراضي</button><button type="button" class="link" id="pvn_c">إغلاق</button></div>`;
+  document.body.appendChild(w);
+  const saveNav=async L=>{try{const r=await dbDoc('plan/mgrnav').get(),D=r.exists?(r.data()||{}):{};if(L)D[m.id]=L;else delete D[m.id];await dbDoc('plan/mgrnav').set(D);applyMgrNav(D);meMgr=myMgr();w.remove();toast('انحفظت صفحات '+m.ar+' ✓');go('home')}catch(x){toast('ما انحفظ — جرب مرة ثانية')}};
+  w.querySelector('#pvn_s').onclick=()=>saveNav([...w.querySelectorAll('input:checked')].map(x=>x.value));
+  w.querySelector('#pvn_r').onclick=()=>saveNav(null);w.querySelector('#pvn_c').onclick=()=>w.remove()}
 const can=v=>!!(meMgr&&meMgr.nav.includes(v));
 const pureMgr=()=>!!(meMgr&&!meMgr.staffMgr);
 const mgrById=id=>MANAGERS.find(x=>x.id===id);
@@ -1975,7 +1998,7 @@ function renderDrawer(){
   const p=$('#dpanel'),showAdmin=isAdmin&&db;const who_=meMgr?`<div class="dwho"><b>${esc(meMgr.ar)}</b><small>${esc(meMgr.title)}</small></div>`:(staff&&staff.rid&&rosterById()[staff.rid]?`<div class="dwho"><b>${esc(lang==='ar'?rosterById()[staff.rid].ar:rosterById()[staff.rid].name)}</b></div>`:'');
   const item=(v,ic,l)=>`<button class="ditem ${view===v?'on':''}" data-go="${v}"><span>${ic}</span>${esc(l)}</button>`;
   p.innerHTML=`<div class="dtopp"><img src="${document.querySelector('.logo').src}" alt="سمراء"><button class="dclose" data-go="__close" aria-label="إغلاق">✕</button></div>${who_}
-   <div class="dgrp">${item('home','🏠',t_('home'))}${staff&&staff.rid&&!pureMgr()?item('checklist','📝',t_('myChecklist'))+item('team','👥',t_('team')):''}${item('week','📅',t_('weekSched'))}${isCloser()&&!myMgr()?item('closing','🧾','إقفال الكاشير'):''}${staff&&!pureMgr()?item('me','👤',t_('myDetails')):''}</div>
+   <div class="dgrp">${item('home','🏠',t_('home'))}${staff&&staff.rid&&!pureMgr()?item('checklist','📝',t_('myChecklist'))+item('team','👥',t_('team')):''}${item('week','📅',t_('weekSched'))}${isOwnerF()&&!asMgr?item('asbassam','👁️','معاينة كبسام'):''}${isCloser()&&!myMgr()?item('closing','🧾','إقفال الكاشير'):''}${staff&&!pureMgr()?item('me','👤',t_('myDetails')):''}</div>
    ${showAdmin&&meMgr?ADMIN_NAV.map(([g,items])=>{const its=items.filter(x=>can(x[0]));return its.length?`<div class="dgl">${g}</div><div class="dgrp" dir="rtl">${its.map(x=>item(...x)).join('')}</div>`:''}).join(''):''}
    ${window.__logout?`<div class="dgrp" style="margin-top:10px">${item('__logout','🚪',lang==='ar'||!staff?'تسجيل خروج':(lang==='hi'?'लॉग आउट':lang==='bn'?'লগ আউট':'Log out'))}</div>`:''}
    ${isOwnerF()?`<div class="dgl">صاحب الرابط</div><div class="dgrp" dir="rtl">${item('__gate','🚪','معاينة شاشة الدخول (كأنك شخص جديد)')}</div>`:''}`;
@@ -1986,6 +2009,11 @@ function closeDrawer(){const d=$('#drawer');d.classList.remove('on');document.do
 function go(v){closeDrawer();
   if(v==='__pick'){forcePick=true;previewNew=false;ensureMgr(()=>{closeDash();go('home')});return}
   if(v==='__logout'){if(window.__logout)window.__logout();return}
+  if(v==='asbassam'||v==='asme'){if(!isOwnerF())return;asMgr=v==='asbassam'?'bassam':null;
+    if(asMgr){rpc0=rpc0||window.__rpc;window.__rpc=async()=>{toast('👁️ وضع المعاينة — ما ينحفظ شي');return {error:'preview'}}}else if(rpc0){window.__rpc=rpc0;rpc0=null}
+    const pn=document.getElementById('pvnav');if(pn)pn.remove();
+    if(!asMgr){ss.set('samraa_view','home');location.reload();return}
+    ensureMgr(()=>{meMgr=myMgr();pvBar();closeDash();go('home')});return}
   if(v==='__gate'){previewNew=true;view='home';closeDash();setTitle();showGate();scrollTo(0,0);return}
   previewNew=false;ss.set('samraa_view',v);
   if(!['home','checklist','team','me','week'].includes(v)&&meMgr&&!can(v)){toast('هذا القسم مو ضمن صلاحيتك');v='home'}
