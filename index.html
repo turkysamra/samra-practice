@@ -406,7 +406,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v72</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v73</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1150,6 +1150,9 @@ function tasks(){
   teamView();refreshPills();showMsg();showVip();pushCard();reveal($('#main'));
   if(lockAt==null)autoOpen();
 }
+/* managers (Bassam) see today's advertisers on their home page, with who marked them done */
+async function mgrVip(){const box=$('#mgrVip');if(!box)return;try{const r=await db.doc('admin/vip_'+today()).get();const v=r.exists?r.data():null;
+  if(!$('#mgrVip'))return;if(!v||!((v.items||[]).length||v.note)){box.hidden=true;return}box.innerHTML=vipHTML(v,'معلنين اليوم',today());box.hidden=false}catch(e){box.hidden=true}}
 function teamView(d0,box0){const box=box0||$('#team');if(!box)return;const d=d0||today(),nm=p=>lang==='ar'?(p.ar||p.name):(p.name||p.ar);let h='';
   for(const k of ['am','pm']){const rows=roster.filter(p=>{const a=planFor(d,p.id);return a&&!a.off&&(a.st||[]).length&&(a.sh||'am')===k});if(!rows.length)continue;
     h+=`<div class="sec">${esc(shiftName(k))} · ${esc(shiftHours(k))}</div>`+rows.map(p=>{const a=planFor(d,p.id);return `<div class="trow${p.id===myKey?' me':''}"><b>${esc(nm(p))}</b><span>${esc(a.st.map(roleName).join(' + '))}${a.tm&&a.tm!==SHDEF[k]?`<small class="tmh">${esc(fmtTm(a.tm,lang))}</small>`:''}</span></div>`}).join('')}
@@ -1650,12 +1653,12 @@ async function mgmtPin(){
 }
 function openMgmt(){
   dashDir();const greetM=pureMgr()?`<div class="mhello"><span>أهلاً <b>${esc(meMgr.ar)}</b> 👋</span><small>${esc(meMgr.title)}</small></div>`:'';$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);dtab='mgmt';if(!['day','month','targets'].includes(mtab))mtab='day';
-  d.innerHTML=`<div class="fade">${greetM}${hello()}
+  d.innerHTML=`<div class="fade">${greetM}${hello()}${pureMgr()?'<div id="mgrVip" class="staffmsg vipmsg" style="margin-bottom:12px" hidden></div>':''}
    <div class="tabs"><button data-m="day">اليوم</button><button data-m="month">الشهر</button><button data-m="targets">الأهداف</button></div>
    <div class="datebar" id="mdBar"><button class="btn" id="mdprev">‹ السابق</button><label class="dpick"><span id="mddlbl"></span><input type="date" id="mddate" aria-label="اختر اليوم"></label><button class="btn" id="mdnext">التالي ›</button><button class="btn" id="mdtoday">اليوم</button></div>
    <div class="datebar" id="mmBar" hidden><button class="btn" id="mmprev">→</button><input type="month" id="mmonth"><button class="btn" id="mmnext">←</button></div>
    <div id="mbody"><div class="msg">جاري التحميل…</div></div></div>`;
-  $('#mddate').value=boardDate;$('#mmonth').value=boardMonth;$('#mddlbl').textContent=dayName(boardDate);
+  $('#mddate').value=boardDate;$('#mmonth').value=boardMonth;$('#mddlbl').textContent=dayName(boardDate);if(pureMgr())mgrVip();
 
   const setD=v=>{boardDate=v;$('#mddate').value=v;$('#mddlbl').textContent=dayName(v);renderMgmt()};
   $('#mdprev').onclick=()=>setD(shiftDay(boardDate,-1));$('#mdnext').onclick=()=>setD(shiftDay(boardDate,1));$('#mdtoday').onclick=()=>setD(today());
