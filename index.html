@@ -386,6 +386,7 @@ html.pvon body{padding-bottom:80px}
 .escr{margin-top:6px;font-weight:600}.escbtn{background:#b3261e!important;color:#fff!important;border-color:transparent!important}
 .rvesc,.rvres{display:flex;flex-direction:column;gap:8px;margin-top:8px}.rvesc textarea,.rvres textarea{min-height:64px}
 .rv-esc .rvh{color:#b3261e}.fulld{margin-top:8px}.fulld summary{cursor:pointer;color:var(--gold,#8a6a2f);font-weight:600}.ddw{margin-top:6px}
+/*../patch59.css*/.avgrow.nos{grid-template-columns:1.1fr 1fr 1fr!important}.avgsum.nos{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .copy{direction:ltr;user-select:all;color:var(--fg)}
 .pin{max-width:340px;margin:12dvh auto 0;text-align:center}
 .pin input{text-align:center;font-size:26px;letter-spacing:10px;direction:ltr}
@@ -405,7 +406,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v70</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v71</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -769,7 +770,7 @@ errEmail:['الإيميل غير صحيح','Invalid email','ईमेल सह�
 errPhone:['رقم الجوال غير صحيح','Invalid mobile number','मोबाइल नंबर सही नहीं है','মোবাইল নম্বর সঠিক নয়'],
 regErr:['ما انحفظ — تأكد أن صاحب الرابط دعاك بصلاحية تسمح بالتعبئة.','Not saved — make sure the owner invited you with access to fill in.','सेव नहीं हुआ — पक्का करें कि मालिक ने आपको भरने की अनुमति के साथ बुलाया है।','সেভ হয়নি — নিশ্চিত করুন মালিক আপনাকে পূরণের অনুমতি দিয়ে আমন্ত্রণ করেছেন।'],
 regSaved:['تم حفظ بياناتك ✓','Your details are saved ✓','आपकी जानकारी सेव हो गई ✓','আপনার তথ্য সেভ হয়েছে ✓'],
-avgHelp:['من تقرير الكاشير: اكتب عدد الفواتير والمبيعات من بداية ورديتك لين الساعة المحددة، واكتب الأفرج بنفسك من التقرير.','From the POS report: enter the number of invoices and sales from the start of your shift up to each time, and type the average yourself from the report.','POS रिपोर्ट से: शिफ्ट शुरू होने से तय समय तक के बिल और बिक्री लिखें, और औसत रिपोर्ट से खुद लिखें।','POS রিপোর্ট থেকে: শিফট শুরু থেকে নির্দিষ্ট সময় পর্যন্ত বিল ও বিক্রি লিখুন, আর গড় রিপোর্ট দেখে নিজে লিখুন।'],
+avgHelp:['من تقرير الكاشير: اكتب عدد الفواتير من بداية ورديتك لين الساعة المحددة، والأفرج من التقرير.','From the POS report: enter the number of invoices from the start of your shift up to each time, and the average from the report.','POS रिपोर्ट से: शिफ्ट शुरू होने से तय समय तक के बिल लिखें, और औसत रिपोर्ट से लिखें।','POS রিপোর্ট থেকে: শিফট শুরু থেকে নির্দিষ্ট সময় পর্যন্ত বিলের সংখ্যা লিখুন, আর গড় রিপোর্ট থেকে লিখুন।'],
 avgShift:['أفرج الوردية','Shift average','शिफ्ट औसत','শিফটের গড়'],
 avgLast:['آخر ساعتين','Last 2 hours','पिछले 2 घंटे','শেষ ২ ঘণ্টা'],
 time:['الوقت','Time','समय','সময়'],
@@ -1092,8 +1093,8 @@ const dayMsgs={};
 /* read-only contents of a sent checklist */
 function entryDetail(s,e){const ar=lang==='ar';
   if(s.type==='report'){const r=e.rep||{};return repFlat(r.__v).map(([k,a,h])=>`<div class="ddr"><span>${esc(a)}${h&&lang==='ar'?`<small class="rhint">${esc(h)}</small>`:''}</span><div>${esc(r[k]||'—')}</div></div>`).join('')}
-  if(s.type==='avg'){const ix=visIdx(s,e.shift),sl=e.slots||{};const rows=ix.filter(i=>sl[i]).map(i=>`<tr><td>${esc(itemText(s,s.items[i]))}</td><td>${esc(sl[i].o||'—')}</td><td>${esc(sl[i].s||'—')}</td><td><b>${esc(sl[i].a||'—')}</b></td></tr>`).join('');
-    return rows?`<div class="tblx"><table class="avt"><tr><th></th><th>${esc(t_('orders'))}</th><th>${esc(t_('sales'))}</th><th>${esc(t_('avg'))}</th></tr>${rows}</table></div>`:''}
+  if(s.type==='avg'){const ix=visIdx(s,e.shift),sl=e.slots||{};const rows=ix.filter(i=>sl[i]).map(i=>`<tr><td>${esc(itemText(s,s.items[i]))}</td><td>${esc(sl[i].o||'—')}</td><td><b>${esc(sl[i].a||'—')}</b></td></tr>`).join('');
+    return rows?`<div class="tblx"><table class="avt"><tr><th></th><th>${esc(t_('orders'))}</th><th>${esc(t_('avg'))}</th></tr>${rows}</table></div>`:''}
   const lab=Array.isArray(e.lab)?e.lab:null,n=lab?lab.length:s.items.length,C=e.checks||{},X=e.xs||{},V=e.vals||{};let h='',k=0;
   for(let i=0;i<n;i++){const cur=s.items[i],same=cur&&(!lab||lab[i]===(cur[0]==='#'?'#':cur[1]));
     if(lab?lab[i]==='#':cur&&cur[0]==='#'){h+=`<div class="dds">${esc(secName(cur&&cur[0]==='#'?cur[1]:''))}</div>`;continue}
@@ -1165,12 +1166,12 @@ function avgCalc(slots,idxs){const out={};let po=0,ps=0;for(const i of idxs){con
 function avgForm(id,box,prev){
   const s=byId[id],sl=prev.slots||{},idxs=visIdx(s,myShift());
   box.innerHTML=`<p class="sub" style="margin:0 0 6px">${esc(t_('avgHelp'))}</p>
-   <div class="avgsum"><div><b id="as_s">—</b>${esc(t_('salesTotal'))}</div><div><b id="as_o">—</b>${esc(t_('orders'))}</div><div><b id="as_d">—</b>${esc(t_('avgShift'))}</div></div>
-   <div class="avgrow hd"><span>${esc(t_('time'))}</span><span>${esc(t_('orders'))}</span><span>${esc(t_('sales'))}</span><span>${esc(t_('avg'))}</span></div>`
-   +idxs.map(i=>{const it=s.items[i];return `<div class="avgrow" data-slot="${i}"><span>${esc(lang==='ar'?it[1].replace('الساعة ',''):it[0])}</span><input inputmode="numeric" data-o placeholder="0" value="${esc((sl[i]||{}).o||'')}"><input inputmode="decimal" data-s placeholder="0" value="${esc((sl[i]||{}).s||'')}"><input inputmode="decimal" data-av placeholder="0" value="${esc((sl[i]||{}).a||'')}"></div>`}).join('')
+   <div class="avgsum nos"><div><b id="as_o">—</b>${esc(t_('orders'))}</div><div><b id="as_d">—</b>${esc(t_('avgShift'))}</div></div>
+   <div class="avgrow nos hd"><span>${esc(t_('time'))}</span><span>${esc(t_('orders'))}</span><span>${esc(t_('avg'))}</span></div>`
+   +idxs.map(i=>{const it=s.items[i];return `<div class="avgrow nos" data-slot="${i}"><span>${esc(lang==='ar'?it[1].replace('الساعة ',''):it[0])}</span><input inputmode="numeric" data-o placeholder="0" value="${esc((sl[i]||{}).o||'')}"><input inputmode="decimal" data-av placeholder="0" value="${esc((sl[i]||{}).a||'')}"></div>`}).join('')
    +`<label class="lbl" style="margin-top:12px">${esc(t_('avgNotes'))}<textarea data-notes>${esc(prev.notes||'')}</textarea></label><div class="err" data-err></div><button class="btn pri" data-send>${esc(t_('sendShort'))}</button><p class="sub" style="text-align:center;margin-top:6px">${esc(t_('autosaveNum'))}</p>`;
-  const calc=()=>{const ss_=readSlots(box);let lo=null,ls_=null,la=null;idxs.forEach(i=>{const x=ss_[i];if(!x)return;if(num(x.o)!=null)lo=num(x.o);if(num(x.s)!=null)ls_=num(x.s);if(num(x.a)!=null)la=num(x.a)});$('#as_s').textContent=ls_==null?'—':Math.round(ls_).toLocaleString('en-US');$('#as_o').textContent=lo==null?'—':lo;$('#as_d').textContent=la==null?'—':String(la)};calc();
-  let at=null;box.querySelectorAll('[data-o],[data-s],[data-av]').forEach(x=>x.oninput=()=>{calc();clearTimeout(at);at=setTimeout(()=>save(id,box,true),1200)});
+  const calc=()=>{const ss_=readSlots(box);let lo=null,ls_=null,la=null;idxs.forEach(i=>{const x=ss_[i];if(!x)return;if(num(x.o)!=null)lo=num(x.o);if(num(x.s)!=null)ls_=num(x.s);if(num(x.a)!=null)la=num(x.a)});$('#as_o').textContent=lo==null?'—':lo;$('#as_d').textContent=la==null?'—':String(la)};calc();
+  let at=null;box.querySelectorAll('[data-o],[data-av]').forEach(x=>x.oninput=()=>{calc();clearTimeout(at);at=setTimeout(()=>save(id,box,true),1200)});
   box.querySelector('[data-send]').onclick=()=>save(id,box,false);
 }
 /* bar supervisor's own daily report layout; others use REPSEC */
@@ -1190,7 +1191,8 @@ function reportForm(id,box,prev){const r=prev.rep||{},ar=lang==='ar',v=r.__v!==u
      :`<label class="rfl"><span>${esc(ar?a:e)}</span><input data-rk="${k}" data-si="${si}" maxlength="300" value="${esc(r[k]!=null?r[k]:def)}" placeholder="—"></label>`).join('')}</div>`).join('')
    +`<div class="err" data-err></div><button class="btn pri" data-send>${esc(ar?'إرسال التقرير':'Send report')}</button>`;
   box.querySelector('[data-send]').onclick=()=>save(id,box,false)}
-function readSlots(box){const o={};box.querySelectorAll('[data-slot]').forEach(r=>{const a=r.querySelector('[data-o]').value.trim(),b=r.querySelector('[data-s]').value.trim(),c=r.querySelector('[data-av]').value.trim();if(a||b||c)o[r.dataset.slot]={o:a.slice(0,8),s:b.slice(0,12),a:c.slice(0,10)}});return o}
+/* staff enter invoices + average only; sales are kept as invoices × average for the reports */
+function readSlots(box){const o={};box.querySelectorAll('[data-slot]').forEach(r=>{const a=r.querySelector('[data-o]').value.trim(),c=r.querySelector('[data-av]').value.trim(),na=num(a),nc=num(c),b=na!=null&&nc!=null?String(Math.round(na*nc)):'';if(a||b||c)o[r.dataset.slot]={o:a.slice(0,8),s:b.slice(0,12),a:c.slice(0,10)}});return o}
 const editing={};
 const LK={ar:['✓ تم الإرسال — مقفلة. اضغط تعديل لو تبي تغيّر','✏️ تعديل'],en:['✓ Sent — locked. Tap Edit to change it','✏️ Edit'],hi:['✓ भेज दिया — लॉक है। बदलने के लिए Edit दबाएँ','✏️ बदलें'],bn:['✓ পাঠানো হয়েছে — লক করা। বদলাতে Edit চাপুন','✏️ সম্পাদনা']};
 function lockForm(id){const s=byId[id],prev=mine[key(id)];if(!prev||s.auto||s.type==='avg'||editing[id])return;const box=document.getElementById('in_'+id);if(!box)return;
@@ -1449,9 +1451,9 @@ function renderDash(){
       const last=Math.max(...es.map(e=>e.ts));
       const sts=es.map(e=>{const x=rstate(e,e.review);return x==='approved1'&&!myTurn(e)?'approved':x==='approved1'?'pending':x});const agg=sts.includes('followup')?'followup':sts.every(x=>x==='approved'||x==='self')?'approved':sts.includes('resubmitted')?'resubmitted':'pending';
       const per=es.map(e=>{const sh=SHIFTS[e.shift]?' · '+SHIFTS[e.shift].short:'';
-        if(s.type==='avg'){const idxs=visIdx(s,e.shift);const rows=idxs.map(i=>{const x=(e.slots||{})[i];const lt=x?slotLate(s,e,i,boardDate):0;return x?`<tr class="${lt?'slate':''}"><td>${esc(s.items[i][1].replace('الساعة ',''))}</td><td>${esc(x.o||'—')}</td><td>${esc(x.s||'—')}</td><td><b>${esc(x.a||'—')}</b></td><td>${x.t?hm(x.t)+(lt?' ⏰':''):'—'}</td></tr>`:''}).join('');
+        if(s.type==='avg'){const idxs=visIdx(s,e.shift);const rows=idxs.map(i=>{const x=(e.slots||{})[i];const lt=x?slotLate(s,e,i,boardDate):0;return x?`<tr class="${lt?'slate':''}"><td>${esc(s.items[i][1].replace('الساعة ',''))}</td><td>${esc(x.o||'—')}</td><td><b>${esc(x.a||'—')}</b></td><td>${x.t?hm(x.t)+(lt?' ⏰':''):'—'}</td></tr>`:''}).join('');
           const SO=salesOf(e);
-          return `<div class="entry"><div class="who">${esc(who(e.by))}${sh} · ${hm(e.ts)}</div>${SO?`<div class="salesline">🧾 ${SO.o} فاتورة · 💰 <b>${money(SO.s)}</b> ريال · الأفرج <b>${SO.a==null?'—':SO.a}</b></div>`:''}${rows?`<div style="overflow-x:auto"><table class="avt"><tr><th>الساعة</th><th>فواتير</th><th>مبيعات</th><th>الأفرج</th><th>سُجّل</th></tr>${rows}</table></div>`:''}${e.notes?'<div style="color:var(--fg)">📝 '+esc(e.notes)+'</div>':''}${reviewBox(e)}</div>`}
+          return `<div class="entry"><div class="who">${esc(who(e.by))}${sh} · ${hm(e.ts)}</div>${SO?`<div class="salesline">🧾 ${SO.o} فاتورة · الأفرج <b>${SO.a==null?'—':SO.a}</b></div>`:''}${rows?`<div style="overflow-x:auto"><table class="avt"><tr><th>الساعة</th><th>فواتير</th><th>الأفرج</th><th>سُجّل</th></tr>${rows}</table></div>`:''}${e.notes?'<div style="color:var(--fg)">📝 '+esc(e.notes)+'</div>':''}${reviewBox(e)}</div>`}
         const L=i=>(Array.isArray(e.lab)&&e.lab[i])||(s.items[i]?s.items[i][1]:'');
         const vals=Object.entries(e.vals||{}).map(([i,v])=>esc(L(i))+': <b class="copy">'+esc(v)+' '+esc(s.items[i]&&s.items[i][2]||'')+'</b>');
         const XS=e.xs||{},xl=Object.keys(XS).filter(i=>L(i)&&!(e.checks||{})[i]).map(i=>esc(L(i))+' — <b>السبب:</b> '+esc(XS[i]||'—'));
