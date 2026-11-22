@@ -406,7 +406,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v71</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v72</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1150,11 +1150,17 @@ function tasks(){
   teamView();refreshPills();showMsg();showVip();pushCard();reveal($('#main'));
   if(lockAt==null)autoOpen();
 }
-function teamView(d0){const box=$('#team');if(!box)return;const d=d0||today(),nm=p=>lang==='ar'?(p.ar||p.name):(p.name||p.ar);let h='';
+function teamView(d0,box0){const box=box0||$('#team');if(!box)return;const d=d0||today(),nm=p=>lang==='ar'?(p.ar||p.name):(p.name||p.ar);let h='';
   for(const k of ['am','pm']){const rows=roster.filter(p=>{const a=planFor(d,p.id);return a&&!a.off&&(a.st||[]).length&&(a.sh||'am')===k});if(!rows.length)continue;
     h+=`<div class="sec">${esc(shiftName(k))} · ${esc(shiftHours(k))}</div>`+rows.map(p=>{const a=planFor(d,p.id);return `<div class="trow${p.id===myKey?' me':''}"><b>${esc(nm(p))}</b><span>${esc(a.st.map(roleName).join(' + '))}${a.tm&&a.tm!==SHDEF[k]?`<small class="tmh">${esc(fmtTm(a.tm,lang))}</small>`:''}</span></div>`}).join('')}
   const off=roster.filter(p=>{const a=planFor(d,p.id);return a&&a.off});if(off.length)h+=`<div class="sec">${esc(t_('offList'))} 🌴</div><div class="sub" style="padding:4px 2px">${off.map(p=>esc(nm(p))).join('، ')}</div>`;
   box.innerHTML=h||`<p class="sub">${esc(t_('noAssign'))}</p>`}
+/* read-only daily distribution for managers, the same view the staff see */
+async function openTeamV(D){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();const date=D||today();
+  d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>👥 توزيع الموظفين</h2><div class="datebar"><button class="btn sm" id="tv_p">‹ ${esc(t_('prevDay'))}</button><b style="flex:1;text-align:center">${esc(dayName(date))}</b><button class="btn sm" id="tv_n">${esc(t_('nextDay'))} ›</button></div></div><div class="card" id="tv_box"><div class="msg">جاري التحميل…</div></div></div>`;
+  $('#tv_p').onclick=()=>openTeamV(addDays(date,-1));$('#tv_n').onclick=()=>openTeamV(addDays(date,1));
+  try{const r=await db.doc('plan/'+date).get();if(r.exists)ingestPlan(date,r.data())}catch(e){}
+  if(view!=='teamv')return;const box=$('#tv_box');if(box)teamView(date,box)}
 function toggle(id){
   const t=document.getElementById('tk_'+id);if(!t)return;const open=!t.classList.contains('open');
   document.querySelectorAll('.task.open').forEach(x=>x.classList.remove('open'));
@@ -1250,7 +1256,7 @@ async function sha(t){const s='samraa:'+t;try{if(crypto.subtle){const b=await cr
 let fails=0,lockUntil=0;
 const MANAGERS=[
  {id:'moath',ar:'معاذ',title:'المدير التنفيذي',home:'idara',nav:['m_day','m_month']},
- {id:'bassam',ar:'بسام',title:'مدير الفرع',home:'idara',nav:['review','staff','plan','sheets','closing','month','reports','m_day','m_month','m_targets']},
+ {id:'bassam',ar:'بسام',title:'مدير الفرع',home:'idara',nav:['review','staff','teamv','sheets','closing','month','reports','m_day','m_month','m_targets']},
  {id:'hamad',ar:'حمد',title:'R&D',home:'idara',nav:['m_day','m_month']},
  {id:'turki',ar:'تركي',title:'مشرف وردية',home:'manager',staffMgr:true,nav:['review','staff','plan','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
 let forcePick=false,mgrMap={},meMgr=null,pvId=null;
@@ -2013,8 +2019,8 @@ function drawSheets(){const d=$('#dash');if(view!=='sheets')return;let n=0;
   }}
 /* ======================= app shell: ☰ menu ======================= */
 const isOwnerF=()=>ownerFlag;
-const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','🧑‍🍳','الموظفين اليوم'],['plan','🗓️','التوزيع'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
-const TITLES={closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين اليوم',plan:'التوزيع',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
+const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','🧑‍🍳','الموظفين اليوم'],['plan','🗓️','التوزيع'],['teamv','👥','توزيع الموظفين'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
+const TITLES={teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين اليوم',plan:'التوزيع',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
 let view='home';
 function setTitle(){const t=$('#tbTitle');if(!t)return;t.textContent=TITLES[view]||({week:t_('weekSched'),home:t_('home'),checklist:t_('myChecklist'),team:t_('team'),me:t_('myDetails')}[view])||''}
 function renderDrawer(){
@@ -2047,6 +2053,7 @@ function go(v){closeDrawer();
   if(v==='sheets'){ensureMgr(openSheets);return}
   if(v==='vipmsg'){ensureMgr(openVip);return}
   if(v==='closing'){if(isCloser()&&!myMgr())openClose();else ensureMgr(()=>openClose());return}
+  if(v==='teamv'){ensureMgr(()=>openTeamV());return}
   if(v==='week'){openWeek();return}
   if(['home','checklist','team','me'].includes(v)){try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     closeDash();setTitle();
