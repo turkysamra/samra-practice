@@ -1,10 +1,10 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cafe Ops — تجربة</title><meta name="robots" content="noindex"><script>/* Cafe Ops demo: everything runs in this browser only (no server). Data is saved in localStorage and can be reset. */
 (function(){
-  var KEY='cafeops_demo_v1',ROLE='cafeops_role';
+  var KEY='cafeops_demo_v2',ROLE='cafeops_role2';
   var today=new Date().toISOString().slice(0,10);
-  function seed(){
-    var P=[
-      {id:'turki',name:'Owner',ar:'المالك',sh:'pm',st:['supervisor'],tm:'15:30-00:00',off:5,uid:'OWN'},
+  function seed(empty){
+    var P=[{id:'turki',name:'Saad',ar:'سعد',sh:'pm',st:['supervisor'],tm:'15:30-00:00',off:5,uid:'OP'}];
+    if(!empty)P=P.concat([
       {id:'ahmed',name:'Ahmed',ar:'أحمد',sh:'am',st:['cashier_am'],off:0,uid:'U1'},
       {id:'rahim',name:'Rahim',ar:'رحيم',sh:'am',st:['barista'],off:5,uid:'U2'},
       {id:'karim',name:'Karim',ar:'كريم',sh:'am',st:['clean_am'],off:5,uid:'U3'},
@@ -12,29 +12,36 @@
       {id:'john',name:'John',ar:'جون',sh:'pm',st:['barista','display'],off:4,uid:'U5'},
       {id:'faisal',name:'Faisal',ar:'فيصل',sh:'pm',st:['reception'],off:3,uid:'U6'},
       {id:'ravi',name:'Ravi',ar:'رافي',sh:'pm',st:['clean_pm1'],off:1,uid:'U7'},
-      {id:'nabil',name:'Nabil',ar:'نبيل',sh:'pm',st:['bar_sup'],off:1,uid:'U8'}];
-    var S={'roster/list':{people:P},'plan/meta':{sched1:1,sched2:1,sched3:1},'admin/managers':{OWN:'turki',BS:'bassam'},
+      {id:'nabil',name:'Nabil',ar:'نبيل',sh:'pm',st:['bar_sup'],off:1,uid:'U8'}]);
+    var S={'roster/list':{people:P},'plan/meta':{sched1:1,sched2:1,sched3:1},'admin/managers':{OP:'turki',OWNR:'bassam'},
       'admin/targets':{dayOrders:250,monthOrders:7000,avg:32}};
-    var langs={U1:'ar',U2:'bn',U3:'bn',U4:'ar',U5:'en',U6:'ar',U7:'hi',U8:'ar',OWN:'ar'};
+    var langs={U1:'ar',U2:'bn',U3:'bn',U4:'ar',U5:'en',U6:'ar',U7:'hi',U8:'ar',OP:'ar'};
     P.forEach(function(p){S['staff/'+p.uid]={rid:p.id,name:p.name,lang:langs[p.uid]||'ar',since:1};S['submissions/'+p.uid]={}});
     var t=Date.now();
+    if(empty){S.__empty=1;return S}
     S['submissions/U1']['d_'+today+'_cashier_am']={sheet:'cashier_am',date:today,by:'U1',ts:t-6*36e5,due:t-5*36e5,done:9,total:9,checks:{0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1},shift:'am'};
     S['submissions/U2']['d_'+today+'_bar']={sheet:'bar',date:today,by:'U2',ts:t-5.5*36e5,due:t-5*36e5,done:7,total:8,checks:{0:1,1:1,2:1,3:1,4:1,5:1,7:1},xs:{6:'machine was broken'},shift:'am'};
     S['submissions/U3']['d_'+today+'_clean_am']={sheet:'clean_am',date:today,by:'U3',ts:t-4*36e5,due:t-5*36e5,done:10,total:10,checks:{0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1},shift:'am',notes:'all clean'};
-    S['submissions/U3']['r_'+today+'_clean_am']={status:'approved',ts:t-3*36e5,by:'OWN'};
+    S['submissions/U3']['r_'+today+'_clean_am']={status:'approved',ts:t-3*36e5,by:'OP'};
     S['admin/vip_'+today]={date:today,items:[{n:'@coffee_lover',t:'8:00 م',p:'لاتيه + كيكة'},{n:'@foodie.riyadh',t:'',p:'موكا + كوكيز'}],note:'',ts:t,done:{},doneBy:['U8'],doneByR:['nabil'],to:['nabil','faisal'],toU:['U8','U6']};
     ['U8','U6'].forEach(function(u){var d={days:{}};d.days[today]={items:S['admin/vip_'+today].items,note:'',ts:t,done:{},doneBy:['U8']};S['vip/'+u]=d});
-    S['plan/needs']={items:[{id:'n1',t:'كاسات 12oz قربت تخلص',urg:false,by:'OWN',ts:t-864e5},{id:'n2',t:'المكيف يحتاج صيانة',urg:true,by:'OWN',ts:t-2*864e5}]};
+    S['plan/needs']={items:[{id:'n1',t:'كاسات 12oz قربت تخلص',urg:false,by:'OP',ts:t-864e5},{id:'n2',t:'المكيف يحتاج صيانة',urg:true,by:'OP',ts:t-2*864e5}]};
     S['plan/msg_'+today]={text:'أهلاً بالجميع 👋 اليوم عندنا زحمة متوقعة بالمساء، ركزوا على سرعة الطلبات.',ts:t};
     return S}
   var store;try{store=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-  if(!store||store.__day!==today){store=seed();store.__day=today}
+  if(!store||(store.__day!==today&&!store.__empty&&!store.__own)){store=seed();store.__day=today}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}save();
-  window.__demoReset=function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+  window.__demoReset=function(empty){store=seed(!!empty);store.__day=today;save();try{sessionStorage.removeItem(ROLE)}catch(e){}location.reload()};
+  window.__demoStore=function(){return store};
   window.__demoRole=function(){try{sessionStorage.removeItem(ROLE)}catch(e){}location.reload()};
   var role=null;try{role=JSON.parse(sessionStorage.getItem(ROLE)||'null')}catch(e){}
-  window.__demoPick=function(r){try{sessionStorage.setItem(ROLE,JSON.stringify(r))}catch(e){}location.reload()};
-  if(!role){window.__demoNeedRole=true;role={uid:'OWN',level:'owner'}}
+  window.__demoPick=function(r){
+    if(r.pid){var ps=(store['roster/list']||{}).people||[],p=ps.find(function(x){return x.id===r.pid});if(!p)return;
+      if(!p.uid){p.uid='E_'+p.id.replace(/[^a-z0-9_-]/gi,'')}
+      if(!store['staff/'+p.uid])store['staff/'+p.uid]={rid:p.id,name:p.name||p.ar||'',lang:'ar',since:1};
+      if(!store['submissions/'+p.uid])store['submissions/'+p.uid]={};store.__own=1;save();r={uid:p.uid,level:'interact'}}
+    try{sessionStorage.setItem(ROLE,JSON.stringify(r))}catch(e){}location.reload()};
+  if(!role){window.__demoNeedRole=true;role={uid:'OWNR',level:'owner'}}
   var uid=role.uid,L={view:0,interact:1,admin:2,owner:3}[role.level];
   window.__NOLOCK=true;
   function need(path,op){var a=path.split('/'),c=a[0],d=a[1],self=d===uid;
@@ -46,7 +53,7 @@
     if(path==='plan/mgrnav')return op==='r'?0:3;
     if(c==='plan'||c==='roster')return op==='r'?0:2;return 3}
   function sd(id,d){return {id:id,exists:!!d,data:function(){return d?JSON.parse(JSON.stringify(d)):d}}}
-  var lis=[];function fire(){save();setTimeout(function(){lis.forEach(function(f){f()})},5)}
+  var lis=[];function fire(){store.__own=1;save();setTimeout(function(){lis.forEach(function(f){f()})},5)}
   function deny(){throw {code:'permission_denied'}}
   function doc(path){var id=path.split('/').pop();return {
     get:async function(){return sd(id,L>=need(path,'r')?store[path]:undefined)},
@@ -832,7 +839,7 @@ function turnOf(e){const c=chainOf(e),st=rstate(e,e.review);if(st==='approved')r
 const myTurn=e=>!!e&&turnOf(e)===meIdR();
 const canActOn=e=>!!e&&chainOf(e).includes(meIdR())&&ridOf(e.by)!==meIdR();
 function rstate(e,r){if(!e)return null;if(!r)return 'pending';if(r.ts<e.ts)return r.status==='followup'?'resubmitted':'pending';return r.status}
-const RS={approved1:['p-warn','✓ اعتمدها المالك — بانتظار المدير'],pending:['p-warn','بانتظار المراجعة'],approved:['p-ok','✓ معتمد'],followup:['p-bad','⚠ إعادة متابعة'],resubmitted:['p-warn','↻ أُعيد الإرسال'],self:['p-ok','✓ قائمتك — بدون اعتماد']};
+const RS={approved1:['p-warn','✓ اعتمدها المشرف — بانتظار المالك'],pending:['p-warn','بانتظار المراجعة'],approved:['p-ok','✓ معتمد'],followup:['p-bad','⚠ إعادة متابعة'],resubmitted:['p-warn','↻ أُعيد الإرسال'],self:['p-ok','✓ قائمتك — بدون اعتماد']};
 const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12}):null;
 function reveal(root){root.querySelectorAll('.rv').forEach(el=>{if(rm||!io)el.classList.add('in');else io.observe(el)})}
 const personName=(p)=>p?(p.ar&&p.name?p.ar+' · '+p.name:(p.ar||p.name)):'';
@@ -1014,7 +1021,7 @@ function banner0(id){const e=mine[key(id)],r=mine[rkey(today(),id)],st=rstate(e,
   if(st==='approved')return `<div class="rban ok">${esc(t_('approved'))}${r.note?' — '+esc(r.note):''}</div>`;
   if(st==='followup')return `<div class="rban bad"><b>${esc(t_('followup'))}</b>${r.note?'<br>'+esc(r.note):''}<br><small>${esc(t_('fixResend'))}</small></div>`;
   if(st==='resubmitted')return `<div class="rban warn">${esc(t_('resub'))}</div>`;
-  if(st==='approved1')return `<div class="rban ok">${lang==='ar'?'✓ اعتمدها المالك — بانتظار اعتماد المدير':'✓ Approved by Turki — waiting for Bassam'}</div>`;return ''}
+  if(st==='approved1')return `<div class="rban ok">${lang==='ar'?'✓ اعتمدها المشرف — بانتظار اعتماد المالك':'✓ Approved by Turki — waiting for Bassam'}</div>`;return ''}
 function refreshPills(){const tp=$('#tprog');if(tp&&lockAt!=null){tp.hidden=true}else if(tp){const L=mySheets(),n=L.filter(id=>mine[key(id)]).length;tp.hidden=!L.length;tp.className='tprog'+(L.length&&n===L.length?' done':'');tp.textContent=n+'/'+L.length+(L.length&&n===L.length?' ✓':'')}SHEETS.forEach(s=>{const el=document.getElementById('pl_'+s.id);if(el){el.innerHTML=pill(s.id);el.closest('.task').classList.toggle('sent',!!mine[key(s.id)]);const b=document.getElementById('rb_'+s.id);if(b){const ta=b.querySelector('[data-qa]');if(!(ta&&(ta.value||document.activeElement===ta)))b.innerHTML=banner(s.id)}}})}
 /* ---- browse other days (read-only) ---- */
 let vD=null;const dayName=D=>{const o={weekday:'long',day:'numeric',month:'long',calendar:'gregory'};try{return new Date(D+'T12:00:00').toLocaleDateString(loc(),o)}catch(e){return D}};
@@ -1056,7 +1063,7 @@ async function dayView(){const D=vD;shownSheets='day:'+D;
   const a=planFor(D,myKey),list=needFor(D,myKey,staff),past=D<today(),M=dayMsgs[D];
   const row=id=>{const s=byId[id],e=mine['d_'+D+'_'+id],rv=mine[rkey(D,id)],st=rstate(e,rv),lm=e?lateMin(e,D):null;
     const pl=!e?`<span class="pill ${past?'p-bad':'p-mut'}">${esc(past?t_('notSentDay'):t_('notYet'))}</span>`
-      :st==='approved'||st==='self'?`<span class="pill p-ok">${esc(t_('approved'))}</span>`:st==='approved1'?`<span class="pill p-warn">${lang==='ar'?'✓ المالك · بانتظار المدير':'✓ Turki · waiting Bassam'}</span>`:st==='followup'?`<span class="pill p-bad">${esc(t_('followup'))}</span>`:`<span class="pill p-ok">✓ ${esc(t_('sentDone'))}</span>`;
+      :st==='approved'||st==='self'?`<span class="pill p-ok">${esc(t_('approved'))}</span>`:st==='approved1'?`<span class="pill p-warn">${lang==='ar'?'✓ المشرف · بانتظار المالك':'✓ Turki · waiting Bassam'}</span>`:st==='followup'?`<span class="pill p-bad">${esc(t_('followup'))}</span>`:`<span class="pill p-ok">✓ ${esc(t_('sentDone'))}</span>`;
     const body=e?entryDetail(s,e):'';
     return `<details class="row dday" ${body?'':'data-empty'}><summary><div class="t"><b>${esc(sheetName(s))}</b><small>${e?(e.total?e.done+'/'+e.total+' · ':'')+esc(new Date(e.ts).toLocaleTimeString(loc(),{timeZone:'Asia/Riyadh',hour:'numeric',minute:'2-digit'}))+(lm?' · ⏰ '+(lang==='ar'?fmtLate(lm):'+'+(lm>=60?Math.floor(lm/60)+'h '+(lm%60?lm%60+'m':''):lm+'m')):''):''}</small>${rv&&rv.note?`<small>${esc(rv.note)}</small>`:''}${mine['q_'+D+'_'+id]?`<small>💬 ${esc(mine['q_'+D+'_'+id].q)}${mine['a_'+D+'_'+id]?' ↩ '+esc(mine['a_'+D+'_'+id].a):''}</small>`:''}</div>${pl}</summary>${body?`<div class="ddb">${body}</div>`:''}</details>`};
   $('#main').innerHTML=`<div class="stack">${dnavHTML()}
@@ -1100,7 +1107,7 @@ function tasks(){
 function mgrEsc(){const box=$('#mgrEsc');if(!box)return;const L=[];const from=addDays(today(),-7);
   for(const [u,doc] of Object.entries(subs||{}))for(const [k,v] of Object.entries(doc||{})){if(!k.startsWith('e_')||!v||v.res)continue;const dt=k.slice(2,12),sh=k.slice(13);if(dt<from)continue;L.push({u,dt,sh,v})}
   if(!L.length){box.hidden=true;return}
-  box.innerHTML=`<div class="card stack escc"><div class="mh">🔺 مصعّدة لك من المالك <span class="pill p-bad">${L.length}</span></div>${L.map(x=>`<button type="button" class="row" data-escgo="${x.dt}"><div class="t"><b>${esc(who(x.u))} — ${esc((byId[x.sh]||{}).ar||x.sh)}</b><small>${esc(x.v.note||'')} · ${esc(dayName(x.dt))}</small></div><span>←</span></button>`).join('')}</div>`;box.hidden=false;
+  box.innerHTML=`<div class="card stack escc"><div class="mh">🔺 مصعّدة لك من المشرف <span class="pill p-bad">${L.length}</span></div>${L.map(x=>`<button type="button" class="row" data-escgo="${x.dt}"><div class="t"><b>${esc(who(x.u))} — ${esc((byId[x.sh]||{}).ar||x.sh)}</b><small>${esc(x.v.note||'')} · ${esc(dayName(x.dt))}</small></div><span>←</span></button>`).join('')}</div>`;box.hidden=false;
   box.onclick=e=>{const b=e.target.closest('[data-escgo]');if(b){boardDate=b.dataset.escgo;go('review')}}}
 async function mgrVip(){const box=$('#mgrVip');if(!box)return;try{const r=await db.doc('admin/vip_'+today()).get();const v=r.exists?r.data():null;
   if(!$('#mgrVip'))return;if(!v||!((v.items||[]).length||v.note)){box.hidden=true;return}box.innerHTML=vipHTML(v,'معلنين اليوم',today());box.hidden=false}catch(e){box.hidden=true}}
@@ -1137,7 +1144,7 @@ function needsRefresh(){if(view==='needs')openNeeds(true);else{const c=document.
 async function openNeeds(keep){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;if(!keep)scrollTo(0,0);setTitle();
   if(!keep)d.innerHTML='<div class="msg">جاري التحميل…</div>';await needsLoad();if(view!=='needs')return;
   const done=needsList(false);
-  d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>🧰 احتياجات الفرع</h2><p class="sub" style="margin-top:-6px">اكتب أي شي يحتاجه الفرع (أغراض، صيانة، طلبيات). يطلع للمدير في صفحته الرئيسية كل يوم لين يضغط «تم».</p>
+  d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>🧰 احتياجات الفرع</h2><p class="sub" style="margin-top:-6px">اكتب أي شي يحتاجه الفرع (أغراض، صيانة، طلبيات). يطلع للمالك في صفحته الرئيسية كل يوم لين يضغط «تم».</p>
     <textarea id="nd_t" maxlength="300" placeholder="مثلاً: كاسات 12oz خلصت · المكيف يحتاج صيانة"></textarea>
     <label class="pvrow"><input type="checkbox" id="nd_u"> 🔴 عاجل</label><div class="err" id="nd_e"></div><button class="btn pri" id="nd_add">إضافة</button></div>
    <div class="card stack"><div class="mh">مفتوحة</div>${needsList(true)}</div>
@@ -1246,12 +1253,12 @@ async function sha(t){const s='samraa:'+t;try{if(crypto.subtle){const b=await cr
 let fails=0,lockUntil=0;
 const MANAGERS=[
  {id:'moath',ar:'التنفيذي',title:'المدير التنفيذي',home:'idara',nav:['m_day','m_month']},
- {id:'bassam',ar:'المدير',title:'مدير الفرع',home:'idara',nav:['needs','review','staff','teamv','sheets','closing','month','reports','m_day','m_month','m_targets']},
+ {id:'bassam',ar:'المالك',title:'مالك القهوة',home:'idara',nav:['needs','review','staff','plan','teamv','sheets','closing','month','reports','m_day','m_month','m_targets']},
  {id:'hamad',ar:'حمد',title:'R&D',home:'idara',nav:['m_day','m_month']},
- {id:'turki',ar:'المالك',title:'المالك والمشرف',home:'manager',staffMgr:true,nav:['review','staff','plan','needs','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
+ {id:'turki',ar:'المشرف',title:'مشرف التشغيل',home:'manager',staffMgr:true,nav:['review','staff','plan','needs','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
 let forcePick=false,mgrMap={},meMgr=null,pvId=null;
-/* owner: identity is a local preview choice (default المالك); others: the mapping the owner confirmed */
-function myMgr(){if(isOwnerF())return mgrById(asMgr||'turki');return mgrById(mgrMap[uid])}
+/* owner: identity is a local preview choice (default المشرف); others: the mapping the owner confirmed */
+function myMgr(){if(isOwnerF())return mgrById('bassam');return mgrById(mgrMap[uid])}
 /* owner preview: see the site as another manager (nothing is saved while previewing) */
 let asMgr=null,dbDoc=null,rpc0=null;
 const NAVDEF={};MANAGERS.forEach(m=>NAVDEF[m.id]=[...m.nav]);
@@ -1374,17 +1381,17 @@ const qBox=e=>e.q?`<div class="qbox"><div>💬 <b>سؤالك:</b> ${esc(e.q.q)} 
 const askForm=e=>{const ls=lateSlots(e,boardDate);const pre=ls.length?`ليش تأخرت في تسجيل أفرج الساعة ${ls.join(' و')}؟`:'';
   return `<div class="rvq" hidden><textarea maxlength="300" placeholder="اكتب سؤالك للموظف…">${esc(pre)}</textarea><button class="btn sm" data-act="sendq">إرسال السؤال</button></div>`};
 /* escalation: Turki sends a problem he can't solve to Bassam; Bassam marks it handled */
-const canEsc=()=>isOwnerF()&&!asMgr,canRes=()=>meIdR()==='bassam';
+const canEsc=()=>meIdR()==='turki'&&!asMgr,canRes=()=>meIdR()==='bassam';
 function escHTML(e){const x=e.esc;let h='';
-  if(x)h+=`<div class="escb${x.res?' done':''}"><b>🔺 مصعّدة للمدير</b> <small>${esc(mgrName(x.by))} · ${hm(x.ts)}</small><div>${esc(x.note||'')}</div>${x.res?`<div class="escr">✅ عالجها ${esc(mgrName(x.res.by))} · ${hm(x.res.ts)}${x.res.note?' — '+esc(x.res.note):''}</div>`:''}</div>`;
-  if(!x&&canEsc())h+=`<div class="rvbtns"><button class="btn sm escbtn" data-act="escf">🔺 تصعيد للمدير</button></div><div class="rvesc" hidden><textarea maxlength="400" placeholder="وش المشكلة؟ مثلاً: المكيف خربان ويحتاج فني"></textarea><button class="btn sm escbtn" data-act="sendesc">إرسال للمدير</button></div>`;
+  if(x)h+=`<div class="escb${x.res?' done':''}"><b>🔺 مصعّدة للمالك</b> <small>${esc(mgrName(x.by))} · ${hm(x.ts)}</small><div>${esc(x.note||'')}</div>${x.res?`<div class="escr">✅ عالجها ${esc(mgrName(x.res.by))} · ${hm(x.res.ts)}${x.res.note?' — '+esc(x.res.note):''}</div>`:''}</div>`;
+  if(!x&&canEsc())h+=`<div class="rvbtns"><button class="btn sm escbtn" data-act="escf">🔺 تصعيد للمالك</button></div><div class="rvesc" hidden><textarea maxlength="400" placeholder="وش المشكلة؟ مثلاً: المكيف خربان ويحتاج فني"></textarea><button class="btn sm escbtn" data-act="sendesc">إرسال للمالك</button></div>`;
   if(x&&!x.res&&canRes())h+=`<div class="rvres"><textarea maxlength="300" placeholder="وش سويت؟ (اختياري)"></textarea><button class="btn sm okb" data-act="resesc">تمت المعالجة ✓</button></div>`;
   return h}
 function reviewBox(e){const st=rstate(e,e.review),r=e.review,al=avgLast(e),CA=canActOn(e),MT=myTurn(e);
   if(!CA&&!can('act'))return `<div class="rvbox" data-u="${esc(e.by)}" data-s="${esc(e.sheet)}">${escHTML(e)}${rpill(e)}${r?`<div class="sub" style="margin-top:4px">${r.status==='approved1'?'اعتمدها':r.status==='approved'?'اعتمدها':'طلب الإعادة'}: ${esc(mgrName(r.by))} · ${hm(r.ts)}</div>`:''}</div>`;
   if(al&&!al.done&&st!=='approved')return `<div class="rvbox" data-u="${esc(e.by)}" data-s="${esc(e.sheet)}">${rpill(e)}<div class="sub" style="margin-top:6px">🔒 الاعتماد يفتح بعد آخر أفرج (${esc(al.at)})</div>${qBox(e)}${CA?`<div class="rvbtns"><button class="btn sm" data-act="ask">💬 اسأله${lateSlots(e,boardDate).length?' (متأخر ⏰)':''}</button></div>${askForm(e)}`:''}</div>`;
   return `<div class="rvbox" data-u="${esc(e.by)}" data-s="${esc(e.sheet)}">${escHTML(e)}${rpill(e)}${r?`<div class="sub" style="margin-top:4px">${r.status==='approved'||r.status==='approved1'?'اعتمدها':'طلب الإعادة'}: ${esc(mgrName(r.by))} · ${hm(r.ts)}${r.note?' — '+esc(r.note):''}</div>`:''}
-   ${qBox(e)}${CA?'':'<!--'}<div class="rvbtns"><button class="btn sm okb" data-act="approve" ${MT?'':'disabled'}>${!MT&&st!=='approved'&&turnOf(e)==='turki'?'بانتظار اعتماد المالك':!MT&&st==='approved1'?'بانتظار المدير':'اعتماد ✓'}</button><button class="btn sm badb" data-act="follow">طلب إعادة متابعة</button><button class="btn sm" data-act="ask">💬 اسأله${lateSlots(e,boardDate).length?' (متأخر ⏰)':''}</button></div>${askForm(e)}
+   ${qBox(e)}${CA?'':'<!--'}<div class="rvbtns"><button class="btn sm okb" data-act="approve" ${MT?'':'disabled'}>${!MT&&st!=='approved'&&turnOf(e)==='turki'?'بانتظار اعتماد المشرف':!MT&&st==='approved1'?'بانتظار المالك':'اعتماد ✓'}</button><button class="btn sm badb" data-act="follow">طلب إعادة متابعة</button><button class="btn sm" data-act="ask">💬 اسأله${lateSlots(e,boardDate).length?' (متأخر ⏰)':''}</button></div>${askForm(e)}
    <div class="rvf" hidden><textarea maxlength="300" placeholder="مثلاً: تابعت وطلع مو كويس — أعد تنظيف الدسبلاي"></textarea><button class="btn sm badb" data-act="sendf">إرسال الطلب للموظف</button></div>${CA?'':'-->'}</div>`}
 /* the owner writes reviews directly; Bassam (admin) goes through a checked server function */
 async function revW(u,patch){if(isOwnerF()||!window.__rpc)return db.doc('submissions/'+u).update(patch);const {error}=await window.__rpc('review_write',{target:u,patch});if(error)throw error}
@@ -1393,12 +1400,12 @@ async function reviewClick(ev){
   const E_=((entriesFor(boardDate)[s])||[]).find(x=>x.by===u);
   if(act==='escf'){if(!canEsc())return;const f=box.querySelector('.rvesc');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('textarea').focus();return}
   if(act==='sendesc'){if(!canEsc()||!E_)return;const note=box.querySelector('.rvesc textarea').value.trim().slice(0,400);if(!note){toast('اكتب وش المشكلة');return}b.disabled=true;
-    try{await db.doc('submissions/'+u).update({['e_'+boardDate+'_'+s]:{by:uid,ts:Date.now(),note}});toast('انرسلت للمدير 🔺');
-      const bu=Object.keys(mgrMap).find(x=>mgrMap[x]==='bassam');if(bu&&window.__push)window.__push.notify(bu,'🔺 تصعيد من المالك',who(u)+' — '+((byId[s]||{}).ar||s)+': '+note)}
+    try{await db.doc('submissions/'+u).update({['e_'+boardDate+'_'+s]:{by:uid,ts:Date.now(),note}});toast('انرسلت للمالك 🔺');
+      const bu=Object.keys(mgrMap).find(x=>mgrMap[x]==='bassam');if(bu&&window.__push)window.__push.notify(bu,'🔺 تصعيد من المشرف',who(u)+' — '+((byId[s]||{}).ar||s)+': '+note)}
     catch(x){b.disabled=false;toast('ما انحفظ — جرب مرة ثانية')}return}
   if(act==='resesc'){if(!canRes()||!E_||!E_.esc)return;const note=box.querySelector('.rvres textarea').value.trim().slice(0,300);b.disabled=true;
-    try{await revW(u,{['e_'+boardDate+'_'+s]:{...E_.esc,res:{by:uid,ts:Date.now(),note}}});toast('تم ✓ — وصل المالك');
-      const tu=(roster.find(p=>p.id==='turki')||{}).uid;if(tu&&window.__push)window.__push.notify(tu,'✅ المدير عالج التصعيد',who(u)+' — '+((byId[s]||{}).ar||s)+(note?': '+note:''))}
+    try{await revW(u,{['e_'+boardDate+'_'+s]:{...E_.esc,res:{by:uid,ts:Date.now(),note}}});toast('تم ✓ — وصل المشرف');
+      const tu=(roster.find(p=>p.id==='turki')||{}).uid;if(tu&&window.__push)window.__push.notify(tu,'✅ المالك عالج التصعيد',who(u)+' — '+((byId[s]||{}).ar||s)+(note?': '+note:''))}
     catch(x){b.disabled=false;toast('ما انحفظ — جرب مرة ثانية')}return}
   if(!canActOn(E_))return;if(act==='approve'&&!myTurn(E_))return;
   const C_=chainOf(E_),half=act==='approve'&&C_.length===2&&meIdR()===C_[0];
@@ -1411,8 +1418,8 @@ async function reviewClick(ev){
   const note=act==='sendf'?box.querySelector('.rvf textarea').value.trim():'';
   if(act==='sendf'&&!note){toast('اكتب سبب طلب الإعادة');return}
   b.disabled=true;
-  try{await revW(u,{[rkey(boardDate,s)]:{status:act==='approve'?(half?'approved1':'approved'):'followup',note:note.slice(0,300),ts:Date.now(),by:uid}});toast(act==='approve'?(half?'تم اعتمادك ✓ — راحت للمدير':'تم الاعتماد ✓'):'انرسل طلب الإعادة للموظف');
-  if(half&&window.__push){const bu=Object.keys(mgrMap).find(x=>mgrMap[x]==='bassam');if(bu)window.__push.notify(bu,'📥 قائمة بانتظار اعتمادك',who(u)+': '+((byId[s]||{}).ar||s)+' — اعتمدها المالك')}
+  try{await revW(u,{[rkey(boardDate,s)]:{status:act==='approve'?(half?'approved1':'approved'):'followup',note:note.slice(0,300),ts:Date.now(),by:uid}});toast(act==='approve'?(half?'تم اعتمادك ✓ — راحت للمالك':'تم الاعتماد ✓'):'انرسل طلب الإعادة للموظف');
+  if(half&&window.__push){const bu=Object.keys(mgrMap).find(x=>mgrMap[x]==='bassam');if(bu)window.__push.notify(bu,'📥 قائمة بانتظار اعتمادك',who(u)+': '+((byId[s]||{}).ar||s)+' — اعتمدها المشرف')}
   if(act==='approve'&&!half&&window.__push){const L=(staffAll[u]&&staffAll[u].lang)||'ar',sx=byId[s],nm=sx?(L==='ar'?sx.ar:L==='en'?sx.en:((SHEETN[s]||[])[L==='hi'?1:2]||sx.en)):'';const T={ar:'✅ قائمتك اعتُمدت',en:'✅ Your checklist was approved',hi:'✅ आपकी चेकलिस्ट मंज़ूर हो गई',bn:'✅ আপনার চেকলিস্ট অনুমোদিত হয়েছে'};window.__push.notify(u,T[L]||T.ar,nm)}if(act!=='approve'&&window.__push){const L=(staffAll[u]&&staffAll[u].lang)||'ar',sx=byId[s],nm=sx?(L==='ar'?sx.ar:L==='en'?sx.en:((SHEETN[s]||[])[L==='hi'?1:2]||sx.en)):'';const T={ar:'⚠ قائمتك رجعت للمتابعة',en:'⚠ Your checklist needs a fix',hi:'⚠ आपकी चेकलिस्ट वापस आई है',bn:'⚠ আপনার চেকলিস্ট ফেরত এসেছে'};window.__push.notify(u,T[L]||T.ar,nm+(note?' — '+note:''))}}
   catch(e){b.disabled=false;toast('ما انحفظ — جرب مرة ثانية')}
 }
@@ -1462,7 +1469,7 @@ function renderDash(){
     const doneL=items.filter(x=>x.cat==='done');
     body.innerHTML=(eom&&isToday?`<button class="award awbtn" data-gomonth="1">🏆 <div><small>نهاية الشهر</small><b>شوف موظف الشهر وأعلنه للموظفين</b></div><span>←</span></button>`:'')
       +`<div class="rvfil">${[['all','الكل'],['am','☀️ الصباحي'],['pm','🌙 المسائي']].map(([k,t])=>`<button class="edchip ${rvSh===k?'on':''}" data-rvsh="${k}">${t}</button>`).join('')}</div>`
-      +sec('esc',meIdR()==='bassam'?'🔺 مصعّدة لك من المالك':'🔺 مصعّدة للمدير','rv-esc')+sec('need','🔔 تحتاج مراجعتك','rv-need')+sec('miss','⏳ ما وصلت أو ناقصة','rv-miss')+sec('fu','↻ رجعتها للموظف','rv-fu')
+      +sec('esc',meIdR()==='bassam'?'🔺 مصعّدة لك من المشرف':'🔺 مصعّدة للمالك','rv-esc')+sec('need','🔔 تحتاج مراجعتك','rv-need')+sec('miss','⏳ ما وصلت أو ناقصة','rv-miss')+sec('fu','↻ رجعتها للموظف','rv-fu')
       +(()=>{const L=items.filter(x=>x.cat==='later');return L.length?`<details class="rvsec rv-done rv-later" data-k="sec_later"><summary class="rvh">🕒 ورديتهم ما بدأت<span>${L.length}</span></summary>${L.map(x=>x.h).join('')}</details>`:''})()
       +(doneL.length?`<details class="rvsec rv-done" data-k="sec_done"><summary class="rvh">✓ خلصت<span>${doneL.length}</span></summary>${doneL.map(x=>x.h).join('')}</details>`:'')
       +(items.length?'':'<div class="msg">ما فيه قوائم لهذي الوردية.</div>');
@@ -2074,18 +2081,17 @@ init();
 #dmBar{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:998;display:flex;gap:6px}
 #dmBar button{border:0;border-radius:999px;padding:9px 13px;background:#2b2620;color:#fff;font:inherit;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 </style>
-<div id="dmBar"><button type="button" onclick="__demoRole()">🔄 تغيير الدور</button><button type="button" onclick="__demoReset()">↺ إعادة البيانات</button></div>
+<div id="dmBar"><button type="button" onclick="__demoRole()">🔄 تغيير الدور</button></div>
 <script>
-if(window.__demoNeedRole){document.addEventListener('DOMContentLoaded',function(){var R=[
- ['👑','المالك','يشوف كل شي ويعتمد القوائم',{uid:'OWN',level:'owner'},'الإدارة'],
- ['🧑‍💼','مدير الفرع','المتابعة والاحتياجات والتصعيد',{uid:'BS',level:'admin'},'الإدارة'],
- ['🧾','أحمد','كاشير الصباح · عربي',{uid:'U1',level:'interact'},'الموظفين'],
- ['☕','رحيم','باريستا · বাংলা',{uid:'U2',level:'interact'},'الموظفين'],
- ['🍰','جون','باريستا وعرض · English',{uid:'U5',level:'interact'},'الموظفين'],
- ['🧹','رافي','نظافة المساء · हिन्दी',{uid:'U7',level:'interact'},'الموظفين'],
- ['⭐','نبيل','مشرف البار · عربي',{uid:'U8',level:'interact'},'الموظفين']];
+if(window.__demoNeedRole){document.addEventListener('DOMContentLoaded',function(){var S=__demoStore(),ps=((S['roster/list']||{}).people||[]).filter(function(p){return p.id!=='turki'});
+ var LN={ar:'عربي',en:'English',bn:'বাংলা',hi:'हिन्दी'},rn=function(p){try{return (p.st||[]).map(roleName).join(' + ')}catch(e){return ''}};
+ var R=[['👑','المالك','صاحب القهوة: يتابع، والاحتياجات، والتصعيد، وإضافة الموظفين والمهام',{uid:'OWNR',level:'owner'},'الإدارة'],
+  ['🧑‍💼','المشرف','يشغّل الفرع: يعتمد القوائم، يوزّع، المعلنين، الإقفال',{uid:'OP',level:'admin'},'الإدارة']];
+ ps.forEach(function(p){var u=p.uid&&S['staff/'+p.uid];R.push(['👤',p.ar||p.name,rn(p)+(u&&u.lang?' · '+(LN[u.lang]||''):''),{pid:p.id},'الموظفين'])});
  var g='',h='<div class="box"><h2>☕ Cafe Ops — تجربة</h2><p>نظام تشغيل يومي للقهاوي: تشيك ليست، مراجعة، أفرج، إقفال كاشير، معلنين، واحتياجات الفرع. اختر دور وجرّب — كل البيانات تجريبية وتنحفظ في جهازك بس.</p>';
  R.forEach(function(r,i){if(r[4]!==g){g=r[4];h+='<div class="grp">'+g+'</div>'}h+='<button type="button" data-i="'+i+'"><span style="font-size:20px">'+r[0]+'</span><b>'+r[1]+'</b><small>'+r[2]+'</small></button>'});
+ if(!ps.length)h+='<p style="margin:6px 0 0">ما فيه موظفين للحين — ادخل كـ<b>المالك</b> أو <b>المشرف</b> وأضفهم من «الموظفين».</p>';
+ h+='<div class="grp">البيانات</div><button type="button" data-x="demo">↺ ابدأ ببيانات تجريبية</button><button type="button" data-x="empty">🧹 ابدأ فاضي (تضيف موظفينك ومهامك)</button>';
  var o=document.createElement('div');o.id='dmPick';o.innerHTML=h+'</div>';document.body.appendChild(o);
- o.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b)__demoPick(R[+b.dataset.i][3])})})}
+ o.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b){__demoPick(R[+b.dataset.i][3]);return}var x=e.target.closest('button[data-x]');if(x)__demoReset(x.dataset.x==='empty')})})}
 </script></body></html>

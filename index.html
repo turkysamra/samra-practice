@@ -1451,7 +1451,7 @@ const qBox=e=>e.q?`<div class="qbox"><div>💬 <b>سؤالك:</b> ${esc(e.q.q)} 
 const askForm=e=>{const ls=lateSlots(e,boardDate);const pre=ls.length?`ليش تأخرت في تسجيل أفرج الساعة ${ls.join(' و')}؟`:'';
   return `<div class="rvq" hidden><textarea maxlength="300" placeholder="اكتب سؤالك للموظف…">${esc(pre)}</textarea><button class="btn sm" data-act="sendq">إرسال السؤال</button></div>`};
 /* escalation: Turki sends a problem he can't solve to Bassam; Bassam marks it handled */
-const canEsc=()=>isOwnerF()&&!asMgr,canRes=()=>meIdR()==='bassam';
+const canEsc=()=>meIdR()==='turki'&&!asMgr,canRes=()=>meIdR()==='bassam';
 function escHTML(e){const x=e.esc;let h='';
   if(x)h+=`<div class="escb${x.res?' done':''}"><b>🔺 مصعّدة لبسام</b> <small>${esc(mgrName(x.by))} · ${hm(x.ts)}</small><div>${esc(x.note||'')}</div>${x.res?`<div class="escr">✅ عالجها ${esc(mgrName(x.res.by))} · ${hm(x.res.ts)}${x.res.note?' — '+esc(x.res.note):''}</div>`:''}</div>`;
   if(!x&&canEsc())h+=`<div class="rvbtns"><button class="btn sm escbtn" data-act="escf">🔺 تصعيد لبسام</button></div><div class="rvesc" hidden><textarea maxlength="400" placeholder="وش المشكلة؟ مثلاً: المكيف خربان ويحتاج فني"></textarea><button class="btn sm escbtn" data-act="sendesc">إرسال لبسام</button></div>`;
