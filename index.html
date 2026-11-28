@@ -395,6 +395,9 @@ html.pvon body{padding-bottom:80px}
 .escc{border:1.5px solid #f1b7b0;background:#fff6f5}#mgrNeeds,#mgrEsc{margin-bottom:12px}
 .mhello{margin-bottom:6px}
 /*../patch62.css*/.mdbar{display:flex!important;flex-wrap:nowrap!important;gap:6px;align-items:center}.mdbar .dpick{flex:1;min-width:0}.mdbar .btn{flex:none;min-width:44px}
+/*../patch63.css*/.nd{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.needc .nd:first-of-type{border-top:0}
+.ndx{flex:1;min-width:0}.ndt{font-weight:600;font-size:14.5px;line-height:1.35}.ndm{font-size:12px;color:var(--mut);margin-top:1px}.ndm .link{font-size:12px;padding:0}
+.ndok{flex:none;padding:6px 12px;min-height:36px}.needc .mh{margin-bottom:4px}.ndmore summary{cursor:pointer;font-weight:600;color:var(--gold,#8a6a2f);padding:8px 0 2px}
 .copy{direction:ltr;user-select:all;color:var(--fg)}
 .pin{max-width:340px;margin:12dvh auto 0;text-align:center}
 .pin input{text-align:center;font-size:26px;letter-spacing:10px;direction:ltr}
@@ -414,7 +417,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v75</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v76</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1191,11 +1194,14 @@ async function needsSave(fn){const r=await dbDoc('plan/needs').get().catch(()=>n
 const ago=ts=>{const d=Math.floor((Date.now()-ts)/864e5);return d<=0?'اليوم':d===1?'من أمس':'من '+d+' أيام'};
 function needsList(open,withDone){const its=needsD.items.filter(x=>open?!x.done:!!x.done).sort((a,b)=>open?((b.urg?1:0)-(a.urg?1:0)||a.ts-b.ts):(b.done.ts-a.done.ts));
   if(!its.length)return open?'<p class="sub" style="margin:0">ما فيه احتياجات مفتوحة 👌</p>':'';
-  return its.slice(0,open?50:20).map(x=>`<div class="nd${x.urg?' urg':''}${x.done?' dn':''}" data-nid="${esc(x.id)}"><div class="ndt">${x.urg&&!x.done?'<span class="pill p-bad">عاجل</span> ':''}${esc(x.t)}</div>
-    <div class="ndm">${esc(mgrName(x.by)||'')} · ${ago(x.ts)}${x.done?` · ✅ ${esc(mgrName(x.done.by))} ${hm(x.done.ts)}${x.done.note?' — '+esc(x.done.note):''}`:''}</div>
-    ${!x.done?`<div class="ndb"><button type="button" class="btn sm okb" data-nd="done">تم ✓</button>${isOwnerF()&&!asMgr?'<button type="button" class="link" data-nd="del">حذف</button>':''}</div>`:''}</div>`).join('')}
+  return needsRowsOf(its.slice(0,open?50:20)).join('')}
+function needsRowsOf(its){return its.map(x=>`<div class="nd${x.urg?' urg':''}${x.done?' dn':''}" data-nid="${esc(x.id)}"><div class="ndx"><div class="ndt">${x.urg&&!x.done?'🔴 ':''}${esc(x.t)}</div>
+    <div class="ndm">${ago(x.ts)}${x.done?` · ✅ ${esc(mgrName(x.done.by))} ${hm(x.done.ts)}`:''}${!x.done&&isOwnerF()&&!asMgr&&view==='needs'?' · <button type="button" class="link" data-nd="del">حذف</button>':''}</div></div>
+    ${!x.done?'<button type="button" class="btn sm okb ndok" data-nd="done">تم ✓</button>':''}</div>`)}
 function needsCard(){const n=needsD.items.filter(x=>!x.done).length;if(!n)return '';
-  return `<div class="card stack needc"><div class="mh">🧰 احتياجات الفرع <span class="pill p-warn">${n}</span></div>${needsList(true)}</div>`}
+  const rows=needsRowsOf(needsD.items.filter(x=>!x.done).sort((a,b)=>(b.urg?1:0)-(a.urg?1:0)||a.ts-b.ts));
+  const top=rows.slice(0,3).join(''),rest=rows.slice(3).join('');
+  return `<div class="card needc"><div class="mh">🧰 احتياجات الفرع <span class="pill p-warn">${n}</span></div>${top}${rest?`<details class="ndmore"><summary>عرض الباقي (${rows.length-3})</summary>${rest}</details>`:''}</div>`}
 async function needsClick(e){const b=e.target.closest('[data-nd]');if(!b)return;const row=b.closest('[data-nid]'),id=row.dataset.nid,act=b.dataset.nd;
   if(act==='done'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟ اضغط مرة ثانية';b.classList.add('vparm');setTimeout(()=>{if(b.isConnected&&b.dataset.armed==='1'){b.dataset.armed='';b.textContent='تم ✓';b.classList.remove('vparm')}},6000);return}
     b.disabled=true;const it=needsD.items.find(x=>x.id===id);
