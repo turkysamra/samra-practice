@@ -387,6 +387,7 @@ html.pvon body{padding-bottom:80px}
 .rvesc,.rvres{display:flex;flex-direction:column;gap:8px;margin-top:8px}.rvesc textarea,.rvres textarea{min-height:64px}
 .rv-esc .rvh{color:#b3261e}.fulld{margin-top:8px}.fulld summary{cursor:pointer;color:var(--gold,#8a6a2f);font-weight:600}.ddw{margin-top:6px}
 /*../patch59.css*/.avgrow.nos{grid-template-columns:1.1fr 1fr 1fr!important}.avgsum.nos{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/*../patch60.css*/.trar{display:block;font-size:.92em;color:#1f5e8a;margin-top:2px;font-weight:500}
 .copy{direction:ltr;user-select:all;color:var(--fg)}
 .pin{max-width:340px;margin:12dvh auto 0;text-align:center}
 .pin input{text-align:center;font-size:26px;letter-spacing:10px;direction:ltr}
@@ -406,7 +407,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v73</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v74</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1091,6 +1092,18 @@ function goDay(n){const D=n===0?today():addDays(vD||today(),n);vD=D===today()?nu
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dnav]');if(!b||!$('#main').contains(b))return;goDay(+b.dataset.dnav)});
 const dayMsgs={};
 /* read-only contents of a sent checklist */
+/* staff sometimes write reasons in Bengali/Hindi/English: managers get an Arabic translation under the original */
+const trS=t=>`<span class="trn">${esc(t)}</span>`;
+const TRC=(()=>{try{return JSON.parse(localStorage.getItem('samraa_tr')||'{}')}catch(e){return {}}})();
+const needTr=t=>/[A-Za-z\u0900-\u09FF]/.test(t)&&!/[\u0600-\u06FF]/.test(t)&&t.replace(/[^A-Za-z\u0900-\u09FF]/g,'').length>=2;
+let trBusy=false,trT=null;
+async function trFill(){if(trBusy||!isAdmin||!window.__fn)return;const els=[...document.querySelectorAll('.trn:not([data-t])')];const todo=[];
+  for(const el of els){const t=el.textContent.trim();el.dataset.t='1';if(!needTr(t))continue;if(TRC[t]){trShow(el,TRC[t]);continue}todo.push([el,t])}
+  if(!todo.length)return;trBusy=true;const uniq=[...new Set(todo.map(x=>x[1]))].slice(0,40);
+  try{const {data}=await window.__fn('tr',{texts:uniq,tl:'ar'});const out=(data&&data.out)||[];uniq.forEach((t,i)=>{if(out[i])TRC[t]=out[i]});try{localStorage.setItem('samraa_tr',JSON.stringify(TRC))}catch(e){}
+    todo.forEach(([el,t])=>{if(TRC[t])trShow(el,TRC[t])})}catch(e){}trBusy=false}
+function trShow(el,ar){if(el.nextSibling&&el.nextSibling.classList&&el.nextSibling.classList.contains('trar'))return;const s=document.createElement('span');s.className='trar';s.textContent='🔤 '+ar;el.after(s)}
+new MutationObserver(()=>{clearTimeout(trT);trT=setTimeout(trFill,400)}).observe(document.documentElement,{childList:true,subtree:true});
 function entryDetail(s,e){const ar=lang==='ar';
   if(s.type==='report'){const r=e.rep||{};return repFlat(r.__v).map(([k,a,h])=>`<div class="ddr"><span>${esc(a)}${h&&lang==='ar'?`<small class="rhint">${esc(h)}</small>`:''}</span><div>${esc(r[k]||'—')}</div></div>`).join('')}
   if(s.type==='avg'){const ix=visIdx(s,e.shift),sl=e.slots||{};const rows=ix.filter(i=>sl[i]).map(i=>`<tr><td>${esc(itemText(s,s.items[i]))}</td><td>${esc(sl[i].o||'—')}</td><td><b>${esc(sl[i].a||'—')}</b></td></tr>`).join('');
@@ -1100,8 +1113,8 @@ function entryDetail(s,e){const ar=lang==='ar';
     if(lab?lab[i]==='#':cur&&cur[0]==='#'){h+=`<div class="dds">${esc(secName(cur&&cur[0]==='#'?cur[1]:''))}</div>`;continue}
     const txt=same&&cur?(()=>{const t=itemText(s,cur);return Array.isArray(t)?t[0]:t})():(lab?lab[i]:'');k++;
     const st=C[i]?'ok':X[i]!=null?'x':'no';
-    h+=`<div class="ddi ${st}"><span class="ddm">${st==='ok'?'✓':st==='x'?'✗':'○'}</span><div><span>${esc(txt)}</span>${V[i]?` <b class="ddv">${esc(V[i])}</b>`:''}${st==='x'&&X[i]?`<small>${esc(X[i])}</small>`:''}</div></div>`}
-  return h+(e.notes?`<div class="ddn">📝 ${esc(e.notes)}</div>`:'')}
+    h+=`<div class="ddi ${st}"><span class="ddm">${st==='ok'?'✓':st==='x'?'✗':'○'}</span><div><span>${esc(txt)}</span>${V[i]?` <b class="ddv">${esc(V[i])}</b>`:''}${st==='x'&&X[i]?`<small>${trS(X[i])}</small>`:''}</div></div>`}
+  return h+(e.notes?`<div class="ddn">📝 ${trS(e.notes)}</div>`:'')}
 async function dayView(){const D=vD;shownSheets='day:'+D;
   $('#main').innerHTML=`<div class="stack">${dnavHTML()}<div class="msg">…</div></div>`;
   try{if(!(D in planD)){const s=await db.doc('plan/'+D).get();if(s.exists)ingestPlan(D,s.data())}}catch(e){}
@@ -1383,7 +1396,7 @@ function rpill(e){const st=rstate(e,e.review);const [c,t]=RS[st];return `<span c
 function avgLast(e){const s=byId[e.sheet];if(!s||s.type!=='avg')return null;const ix=visIdx(s,e.shift);const li=ix[ix.length-1];if(li==null)return null;const x=(e.slots||{})[li];return {done:!!(x&&num(x.a)!=null),at:s.items[li][1].replace('الساعة ','')}}
 const slotLate=(s,e,i,date)=>{const x=(e.slots||{})[i],it=s.items[i];if(!x||!x.t||!it||it[3]==null)return 0;const due=new Date(date+'T00:00:00+03:00').getTime()+(it[3]+30)*60000;return x.t>due?Math.round((x.t-due)/60000)+30:0};
 const lateSlots=(e,date)=>{const s=byId[e.sheet];if(!s||s.type!=='avg')return [];return visIdx(s,e.shift).filter(i=>slotLate(s,e,i,date)).map(i=>s.items[i][1].replace('الساعة ',''))};
-const qBox=e=>e.q?`<div class="qbox"><div>💬 <b>سؤالك:</b> ${esc(e.q.q)} <small>${hm(e.q.ts)}</small></div>${e.ans?`<div class="qans">↩ <b>رده:</b> ${esc(e.ans.a)} <small>${hm(e.ans.ts)}</small></div>`:'<div class="sub">⏳ بانتظار رده</div>'}</div>`:'';
+const qBox=e=>e.q?`<div class="qbox"><div>💬 <b>سؤالك:</b> ${esc(e.q.q)} <small>${hm(e.q.ts)}</small></div>${e.ans?`<div class="qans">↩ <b>رده:</b> ${trS(e.ans.a)} <small>${hm(e.ans.ts)}</small></div>`:'<div class="sub">⏳ بانتظار رده</div>'}</div>`:'';
 const askForm=e=>{const ls=lateSlots(e,boardDate);const pre=ls.length?`ليش تأخرت في تسجيل أفرج الساعة ${ls.join(' و')}؟`:'';
   return `<div class="rvq" hidden><textarea maxlength="300" placeholder="اكتب سؤالك للموظف…">${esc(pre)}</textarea><button class="btn sm" data-act="sendq">إرسال السؤال</button></div>`};
 /* escalation: Turki sends a problem he can't solve to Bassam; Bassam marks it handled */
@@ -1462,13 +1475,13 @@ function renderDash(){
       const per=es.map(e=>{const sh=SHIFTS[e.shift]?' · '+SHIFTS[e.shift].short:'';
         if(s.type==='avg'){const idxs=visIdx(s,e.shift);const rows=idxs.map(i=>{const x=(e.slots||{})[i];const lt=x?slotLate(s,e,i,boardDate):0;return x?`<tr class="${lt?'slate':''}"><td>${esc(s.items[i][1].replace('الساعة ',''))}</td><td>${esc(x.o||'—')}</td><td><b>${esc(x.a||'—')}</b></td><td>${x.t?hm(x.t)+(lt?' ⏰':''):'—'}</td></tr>`:''}).join('');
           const SO=salesOf(e);
-          return `<div class="entry"><div class="who">${esc(who(e.by))}${sh} · ${hm(e.ts)}</div>${SO?`<div class="salesline">🧾 ${SO.o} فاتورة · الأفرج <b>${SO.a==null?'—':SO.a}</b></div>`:''}${rows?`<div style="overflow-x:auto"><table class="avt"><tr><th>الساعة</th><th>فواتير</th><th>الأفرج</th><th>سُجّل</th></tr>${rows}</table></div>`:''}${e.notes?'<div style="color:var(--fg)">📝 '+esc(e.notes)+'</div>':''}${reviewBox(e)}</div>`}
+          return `<div class="entry"><div class="who">${esc(who(e.by))}${sh} · ${hm(e.ts)}</div>${SO?`<div class="salesline">🧾 ${SO.o} فاتورة · الأفرج <b>${SO.a==null?'—':SO.a}</b></div>`:''}${rows?`<div style="overflow-x:auto"><table class="avt"><tr><th>الساعة</th><th>فواتير</th><th>الأفرج</th><th>سُجّل</th></tr>${rows}</table></div>`:''}${e.notes?'<div style="color:var(--fg)">📝 '+trS(e.notes)+'</div>':''}${reviewBox(e)}</div>`}
         const L=i=>(Array.isArray(e.lab)&&e.lab[i])||(s.items[i]?s.items[i][1]:'');
         const vals=Object.entries(e.vals||{}).map(([i,v])=>esc(L(i))+': <b class="copy">'+esc(v)+' '+esc(s.items[i]&&s.items[i][2]||'')+'</b>');
-        const XS=e.xs||{},xl=Object.keys(XS).filter(i=>L(i)&&!(e.checks||{})[i]).map(i=>esc(L(i))+' — <b>السبب:</b> '+esc(XS[i]||'—'));
+        const XS=e.xs||{},xl=Object.keys(XS).filter(i=>L(i)&&!(e.checks||{})[i]).map(i=>esc(L(i))+' — <b>السبب:</b> '+trS(XS[i]||'—'));
         const unc=(Array.isArray(e.lab)?e.lab.map((x,i)=>i).filter(i=>e.lab[i]!=='#'):visIdx(s,e.shift)).filter(i=>!(e.checks||{})[i]&&XS[i]==null).map(L);
         const lm=lateMin(e,boardDate);
-        return `<div class="entry"><div class="who">${esc(who(e.by))}${sh} · أُرسلت ${hm(e.firstTs||e.ts)} · ${e.done}/${e.total} ${lm?`<span class="pill p-bad">⏰ متأخر ${fmtLate(lm)}</span>`:lm===0?'<span class="pill p-ok">في الوقت</span>':''}</div>${unc.length?'<div class="x">غير مكتمل ('+unc.length+'):<br>• '+unc.slice(0,40).map(esc).join('<br>• ')+'</div>':xl.length?'':'<div style="color:var(--ok)">كل البنود مكتملة ✓</div>'}${xl.length?'<div class="xlist">✗ ما انعمل ('+xl.length+'):<br>• '+xl.join('<br>• ')+'</div>':''}${vals.length?'<div>'+vals.join('<br>')+'</div>':''}${e.notes?'<div style="color:var(--fg)">📝 '+esc(e.notes)+'</div>':''}<details class="fulld"><summary>📋 كل البنود بالتفصيل</summary><div class="ddw">${entryDetail(s,e)}</div></details>${reviewBox(e)}</div>`}).join('');
+        return `<div class="entry"><div class="who">${esc(who(e.by))}${sh} · أُرسلت ${hm(e.firstTs||e.ts)} · ${e.done}/${e.total} ${lm?`<span class="pill p-bad">⏰ متأخر ${fmtLate(lm)}</span>`:lm===0?'<span class="pill p-ok">في الوقت</span>':''}</div>${unc.length?'<div class="x">غير مكتمل ('+unc.length+'):<br>• '+unc.slice(0,40).map(esc).join('<br>• ')+'</div>':xl.length?'':'<div style="color:var(--ok)">كل البنود مكتملة ✓</div>'}${xl.length?'<div class="xlist">✗ ما انعمل ('+xl.length+'):<br>• '+xl.join('<br>• ')+'</div>':''}${vals.length?'<div>'+vals.join('<br>')+'</div>':''}${e.notes?'<div style="color:var(--fg)">📝 '+trS(e.notes)+'</div>':''}<details class="fulld"><summary>📋 كل البنود بالتفصيل</summary><div class="ddw">${entryDetail(s,e)}</div></details>${reviewBox(e)}</div>`}).join('');
       const lateAny=es.some(e=>lateMin(e,boardDate)),cat=es.some(e=>e.esc&&!e.esc.res)?'esc':sts.some(x=>x==='pending'||x==='resubmitted')?'need':miss_.some(started_)?'miss':agg==='followup'?'fu':'done';
       return {cat,late:lateAny,h:`<details class="row" data-k="s_${s.id}"><summary><div class="t"><b>${esc(s.ar)}</b><small>${es.map(e=>esc(first(who(e.by)))).join('، ')} · آخر تحديث ${hm(last)}${(()=>{const nm=p=>esc(first(p.name))+' ('+esc((SHIFTS[shiftFor(boardDate,p.key,p.s)]||SHIFTS.am).short)+')',ms=miss_.filter(started_),ml=miss_.filter(p=>!started_(p));return (ms.length?' · <span class="dlx '+(ms.some(p=>timed(s.id)&&Date.now()>dueTs(boardDate,shiftFor(boardDate,p.key,p.s),s.id,tmFor(boardDate,p.key)))?'bad':'')+'">ما أرسل: '+ms.map(nm).join('، ')+'</span>':'')+(ml.length?' · <span class="dlx">🕒 لاحقاً: '+ml.map(nm).join('، ')+'</span>':'')})()}</small></div><div class="pills"><span class="pill ${done===tot?'p-ok':'p-warn'}">${done}/${tot}</span>${es.some(e=>lateMin(e,boardDate))?'<span class="pill p-bad">⏰ متأخر</span>':''}<span class="pill ${RS[agg][0]}">${RS[agg][1]}</span></div></summary><div class="det">${per}</div></details>`}}).filter(Boolean);
     const sec=(cat,title,cls)=>{const L=items.filter(x=>x.cat===cat).sort((a,b)=>(b.late?1:0)-(a.late?1:0));if(!L.length)return '';return `<div class="rvsec ${cls}"><div class="rvh">${title}<span>${L.length}</span></div>${L.map(x=>x.h).join('')}</div>`};
