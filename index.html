@@ -388,6 +388,13 @@ html.pvon body{padding-bottom:80px}
 .rv-esc .rvh{color:#b3261e}.fulld{margin-top:8px}.fulld summary{cursor:pointer;color:var(--gold,#8a6a2f);font-weight:600}.ddw{margin-top:6px}
 /*../patch59.css*/.avgrow.nos{grid-template-columns:1.1fr 1fr 1fr!important}.avgsum.nos{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 /*../patch60.css*/.trar{display:block;font-size:.92em;color:#1f5e8a;margin-top:2px;font-weight:500}
+/*../patch61.css*/@media (max-width:520px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}.kpis .kpi{padding:10px 8px}.kpis .kpi b{font-size:20px}.kpis .kpi small{font-size:11px}}
+.mdl{margin-top:8px}.mdl summary{cursor:pointer;font-weight:600;color:var(--bad,#b3261e)}.mdl .x{margin-top:6px}
+.needc{border:1.5px solid #e7c98b;background:#fffaf0}.nd{padding:10px 0;border-top:1px solid var(--line)}.nd:first-of-type{border-top:0}.nd.urg .ndt{color:#9a1f15}.nd.dn{opacity:.75}
+.ndt{font-weight:600;font-size:15px}.ndm{font-size:12.5px;color:var(--mut);margin-top:2px}.ndb{display:flex;gap:10px;align-items:center;margin-top:6px}
+.escc{border:1.5px solid #f1b7b0;background:#fff6f5}#mgrNeeds,#mgrEsc{margin-bottom:12px}
+.mhello{margin-bottom:6px}
+/*../patch62.css*/.mdbar{display:flex!important;flex-wrap:nowrap!important;gap:6px;align-items:center}.mdbar .dpick{flex:1;min-width:0}.mdbar .btn{flex:none;min-width:44px}
 .copy{direction:ltr;user-select:all;color:var(--fg)}
 .pin{max-width:340px;margin:12dvh auto 0;text-align:center}
 .pin input{text-align:center;font-size:26px;letter-spacing:10px;direction:ltr}
@@ -407,7 +414,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v74</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v75</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1164,6 +1171,11 @@ function tasks(){
   if(lockAt==null)autoOpen();
 }
 /* managers (Bassam) see today's advertisers on their home page, with who marked them done */
+function mgrEsc(){const box=$('#mgrEsc');if(!box)return;const L=[];const from=addDays(today(),-7);
+  for(const [u,doc] of Object.entries(subs||{}))for(const [k,v] of Object.entries(doc||{})){if(!k.startsWith('e_')||!v||v.res)continue;const dt=k.slice(2,12),sh=k.slice(13);if(dt<from)continue;L.push({u,dt,sh,v})}
+  if(!L.length){box.hidden=true;return}
+  box.innerHTML=`<div class="card stack escc"><div class="mh">🔺 مصعّدة لك من تركي <span class="pill p-bad">${L.length}</span></div>${L.map(x=>`<button type="button" class="row" data-escgo="${x.dt}"><div class="t"><b>${esc(who(x.u))} — ${esc((byId[x.sh]||{}).ar||x.sh)}</b><small>${esc(x.v.note||'')} · ${esc(dayName(x.dt))}</small></div><span>←</span></button>`).join('')}</div>`;box.hidden=false;
+  box.onclick=e=>{const b=e.target.closest('[data-escgo]');if(b){boardDate=b.dataset.escgo;go('review')}}}
 async function mgrVip(){const box=$('#mgrVip');if(!box)return;try{const r=await db.doc('admin/vip_'+today()).get();const v=r.exists?r.data():null;
   if(!$('#mgrVip'))return;if(!v||!((v.items||[]).length||v.note)){box.hidden=true;return}box.innerHTML=vipHTML(v,'معلنين اليوم',today());box.hidden=false}catch(e){box.hidden=true}}
 function teamView(d0,box0){const box=box0||$('#team');if(!box)return;const d=d0||today(),nm=p=>lang==='ar'?(p.ar||p.name):(p.name||p.ar);let h='';
@@ -1171,6 +1183,39 @@ function teamView(d0,box0){const box=box0||$('#team');if(!box)return;const d=d0|
     h+=`<div class="sec">${esc(shiftName(k))} · ${esc(shiftHours(k))}</div>`+rows.map(p=>{const a=planFor(d,p.id);return `<div class="trow${p.id===myKey?' me':''}"><b>${esc(nm(p))}</b><span>${esc(a.st.map(roleName).join(' + '))}${a.tm&&a.tm!==SHDEF[k]?`<small class="tmh">${esc(fmtTm(a.tm,lang))}</small>`:''}</span></div>`}).join('')}
   const off=roster.filter(p=>{const a=planFor(d,p.id);return a&&a.off});if(off.length)h+=`<div class="sec">${esc(t_('offList'))} 🌴</div><div class="sub" style="padding:4px 2px">${off.map(p=>esc(nm(p))).join('، ')}</div>`;
   box.innerHTML=h||`<p class="sub">${esc(t_('noAssign'))}</p>`}
+/* ===== branch needs: Turki (or Bassam) adds, Bassam sees them every day on his home until he marks them done ===== */
+let needsD={items:[]};
+async function needsLoad(){try{const r=await db.doc('plan/needs').get();needsD=r.exists?(r.data()||{items:[]}):{items:[]};if(!Array.isArray(needsD.items))needsD.items=[]}catch(e){}return needsD}
+async function needsSave(fn){const r=await dbDoc('plan/needs').get().catch(()=>null),D=r&&r.exists?(r.data()||{}):{};D.items=Array.isArray(D.items)?D.items:[];fn(D);D.ts=Date.now();
+  if(asMgr){toast('👁️ وضع المعاينة — ما ينحفظ شي');throw new Error('preview')}await dbDoc('plan/needs').set(D);needsD=D}
+const ago=ts=>{const d=Math.floor((Date.now()-ts)/864e5);return d<=0?'اليوم':d===1?'من أمس':'من '+d+' أيام'};
+function needsList(open,withDone){const its=needsD.items.filter(x=>open?!x.done:!!x.done).sort((a,b)=>open?((b.urg?1:0)-(a.urg?1:0)||a.ts-b.ts):(b.done.ts-a.done.ts));
+  if(!its.length)return open?'<p class="sub" style="margin:0">ما فيه احتياجات مفتوحة 👌</p>':'';
+  return its.slice(0,open?50:20).map(x=>`<div class="nd${x.urg?' urg':''}${x.done?' dn':''}" data-nid="${esc(x.id)}"><div class="ndt">${x.urg&&!x.done?'<span class="pill p-bad">عاجل</span> ':''}${esc(x.t)}</div>
+    <div class="ndm">${esc(mgrName(x.by)||'')} · ${ago(x.ts)}${x.done?` · ✅ ${esc(mgrName(x.done.by))} ${hm(x.done.ts)}${x.done.note?' — '+esc(x.done.note):''}`:''}</div>
+    ${!x.done?`<div class="ndb"><button type="button" class="btn sm okb" data-nd="done">تم ✓</button>${isOwnerF()&&!asMgr?'<button type="button" class="link" data-nd="del">حذف</button>':''}</div>`:''}</div>`).join('')}
+function needsCard(){const n=needsD.items.filter(x=>!x.done).length;if(!n)return '';
+  return `<div class="card stack needc"><div class="mh">🧰 احتياجات الفرع <span class="pill p-warn">${n}</span></div>${needsList(true)}</div>`}
+async function needsClick(e){const b=e.target.closest('[data-nd]');if(!b)return;const row=b.closest('[data-nid]'),id=row.dataset.nid,act=b.dataset.nd;
+  if(act==='done'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟ اضغط مرة ثانية';b.classList.add('vparm');setTimeout(()=>{if(b.isConnected&&b.dataset.armed==='1'){b.dataset.armed='';b.textContent='تم ✓';b.classList.remove('vparm')}},6000);return}
+    b.disabled=true;const it=needsD.items.find(x=>x.id===id);
+    try{await needsSave(D=>{const x=D.items.find(y=>y.id===id);if(x&&!x.done)x.done={by:uid,ts:Date.now()}});toast('تم ✓');
+      const tu=(roster.find(p=>p.id==='turki')||{}).uid;if(tu&&tu!==uid&&window.__push&&it)window.__push.notify(tu,'✅ تم احتياج للفرع',it.t)}catch(x){b.disabled=false}
+    needsRefresh();return}
+  if(act==='del'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟';return}try{await needsSave(D=>{D.items=D.items.filter(y=>y.id!==id)});toast('انحذف')}catch(x){}needsRefresh()}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-nd]'))needsClick(e)});
+function needsRefresh(){if(view==='needs')openNeeds(true);else{const c=document.getElementById('mgrNeeds');if(c){c.innerHTML=needsCard();c.hidden=!c.innerHTML}}}
+async function openNeeds(keep){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;if(!keep)scrollTo(0,0);setTitle();
+  if(!keep)d.innerHTML='<div class="msg">جاري التحميل…</div>';await needsLoad();if(view!=='needs')return;
+  const done=needsList(false);
+  d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>🧰 احتياجات الفرع</h2><p class="sub" style="margin-top:-6px">اكتب أي شي يحتاجه الفرع (أغراض، صيانة، طلبيات). يطلع لبسام في صفحته الرئيسية كل يوم لين يضغط «تم».</p>
+    <textarea id="nd_t" maxlength="300" placeholder="مثلاً: كاسات 12oz خلصت · المكيف يحتاج صيانة"></textarea>
+    <label class="pvrow"><input type="checkbox" id="nd_u"> 🔴 عاجل</label><div class="err" id="nd_e"></div><button class="btn pri" id="nd_add">إضافة</button></div>
+   <div class="card stack"><div class="mh">مفتوحة</div>${needsList(true)}</div>
+   ${done?`<details class="card"><summary class="mh" style="cursor:pointer">✅ اللي انعملت</summary><div class="stack" style="margin-top:8px">${done}</div></details>`:''}</div>`;
+  $('#nd_add').onclick=async()=>{const t=$('#nd_t').value.trim().slice(0,300),urg=$('#nd_u').checked;if(!t){$('#nd_e').textContent='اكتب الاحتياج';return}const b=$('#nd_add');b.disabled=true;
+    try{await needsSave(D=>{D.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,urg,by:uid,ts:Date.now()})});toast('انضاف ✓');
+      const bu=Object.keys(mgrMap).find(x=>mgrMap[x]==='bassam');if(bu&&bu!==uid&&window.__push)window.__push.notify(bu,(urg?'🔴 احتياج عاجل للفرع':'🧰 احتياج جديد للفرع'),t);openNeeds(true)}catch(x){b.disabled=false}}}
 /* read-only daily distribution for managers, the same view the staff see */
 async function openTeamV(D){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();const date=D||today();
   d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>👥 توزيع الموظفين</h2><div class="datebar"><button class="btn sm" id="tv_p">‹ ${esc(t_('prevDay'))}</button><b style="flex:1;text-align:center">${esc(dayName(date))}</b><button class="btn sm" id="tv_n">${esc(t_('nextDay'))} ›</button></div></div><div class="card" id="tv_box"><div class="msg">جاري التحميل…</div></div></div>`;
@@ -1272,9 +1317,9 @@ async function sha(t){const s='samraa:'+t;try{if(crypto.subtle){const b=await cr
 let fails=0,lockUntil=0;
 const MANAGERS=[
  {id:'moath',ar:'معاذ',title:'المدير التنفيذي',home:'idara',nav:['m_day','m_month']},
- {id:'bassam',ar:'بسام',title:'مدير الفرع',home:'idara',nav:['review','staff','teamv','sheets','closing','month','reports','m_day','m_month','m_targets']},
+ {id:'bassam',ar:'بسام',title:'مدير الفرع',home:'idara',nav:['needs','review','staff','teamv','sheets','closing','month','reports','m_day','m_month','m_targets']},
  {id:'hamad',ar:'حمد',title:'R&D',home:'idara',nav:['m_day','m_month']},
- {id:'turki',ar:'تركي',title:'مشرف وردية',home:'manager',staffMgr:true,nav:['review','staff','plan','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
+ {id:'turki',ar:'تركي',title:'مشرف وردية',home:'manager',staffMgr:true,nav:['review','staff','plan','needs','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
 let forcePick=false,mgrMap={},meMgr=null,pvId=null;
 /* owner: identity is a local preview choice (default تركي); others: the mapping the owner confirmed */
 function myMgr(){if(isOwnerF())return mgrById(asMgr||'turki');return mgrById(mgrMap[uid])}
@@ -1666,12 +1711,12 @@ async function mgmtPin(){
 }
 function openMgmt(){
   dashDir();const greetM=pureMgr()?`<div class="mhello"><span>أهلاً <b>${esc(meMgr.ar)}</b> 👋</span><small>${esc(meMgr.title)}</small></div>`:'';$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);dtab='mgmt';if(!['day','month','targets'].includes(mtab))mtab='day';
-  d.innerHTML=`<div class="fade">${greetM}${hello()}${pureMgr()?'<div id="mgrVip" class="staffmsg vipmsg" style="margin-bottom:12px" hidden></div>':''}
+  d.innerHTML=`<div class="fade">${greetM}${hello()}${pureMgr()?'<div id="mgrNeeds" hidden></div><div id="mgrEsc" hidden></div><div id="mgrVip" class="staffmsg vipmsg" style="margin-bottom:12px" hidden></div>':''}
    <div class="tabs"><button data-m="day">اليوم</button><button data-m="month">الشهر</button><button data-m="targets">الأهداف</button></div>
-   <div class="datebar" id="mdBar"><button class="btn" id="mdprev">‹ السابق</button><label class="dpick"><span id="mddlbl"></span><input type="date" id="mddate" aria-label="اختر اليوم"></label><button class="btn" id="mdnext">التالي ›</button><button class="btn" id="mdtoday">اليوم</button></div>
+   <div class="datebar mdbar" id="mdBar"><button class="btn sm" id="mdprev">السابق</button><label class="dpick"><span id="mddlbl"></span><input type="date" id="mddate" aria-label="اختر اليوم"></label><button class="btn sm" id="mdnext">التالي</button><button class="btn sm" id="mdtoday">اليوم</button></div>
    <div class="datebar" id="mmBar" hidden><button class="btn" id="mmprev">→</button><input type="month" id="mmonth"><button class="btn" id="mmnext">←</button></div>
    <div id="mbody"><div class="msg">جاري التحميل…</div></div></div>`;
-  $('#mddate').value=boardDate;$('#mmonth').value=boardMonth;$('#mddlbl').textContent=dayName(boardDate);if(pureMgr())mgrVip();
+  $('#mddate').value=boardDate;$('#mmonth').value=boardMonth;$('#mddlbl').textContent=dayName(boardDate);if(pureMgr()){mgrVip();needsLoad().then(()=>needsRefresh());mgrEsc()}
 
   const setD=v=>{boardDate=v;$('#mddate').value=v;$('#mddlbl').textContent=dayName(v);renderMgmt()};
   $('#mdprev').onclick=()=>setD(shiftDay(boardDate,-1));$('#mdnext').onclick=()=>setD(shiftDay(boardDate,1));$('#mdtoday').onclick=()=>setD(today());
@@ -1716,19 +1761,20 @@ function renderMgmt(){
     const S=daySales(boardDate),C=dayCheck(boardDate),R=C.R,revDone=R.ontime+R.late,revDue=revDone+R.missed;
     const supName=C.supE?who(C.supE.by):'';const supLate=C.supE?lateMin(C.supE,boardDate):null;
     const DR=(entriesFor(boardDate).dreport||[]);
-    body.innerHTML=(can('reports')?`<button class="card repc awbtn2" data-goreports="1"><div class="mh">📋 التقارير اليومية</div><div class="sub">${DR.length?DR.map(e=>esc(first(who(e.by)))+' ✓').join(' · '):'ما وصل تقرير لهذا اليوم'}</div><span>←</span></button>`:'')+`<div class="kpis"><div class="kpi"><small>عدد الفواتير</small><b>${money(S.o)}</b>${prog(S.o,targets.dayOrders)}</div>
+    const repBtn=(can('reports')?`<button class="card repc awbtn2" data-goreports="1"><div class="mh">📋 التقارير اليومية</div><div class="sub">${DR.length?DR.map(e=>esc(first(who(e.by)))+' ✓').join(' · '):'ما وصل تقرير لهذا اليوم'}</div><span>←</span></button>`:'');
+    body.innerHTML=`<div class="kpis"><div class="kpi"><small>عدد الفواتير</small><b>${money(S.o)}</b>${prog(S.o,targets.dayOrders)}</div>
       <div class="kpi"><small>الأفرج</small><b>${S.avg==null?'—':S.avg.toFixed(1)} <i>ريال</i></b>${targets.avg&&S.avg!=null?`<small style="color:${S.avg>=targets.avg?'var(--ok)':'var(--bad)'}">${S.avg>=targets.avg?'فوق':'تحت'} الهدف ${targets.avg}</small>`:''}</div>
       <div class="kpi"><small>المبيعات</small><b>${money(S.s)} <i>ريال</i></b><small>${S.n?S.n+' وردية مسجلة':'ما انسجل بيع'}</small></div></div>
      <div class="card mcard"><div class="mh">📋 تشيك ليست الموظفين</div><div class="mstats"><div><b style="color:var(--ok)">${C.ontime}</b>في الوقت</div><div><b style="color:var(--warn)">${C.late}</b>متأخر</div><div><b style="color:var(--bad)">${C.miss}</b>ما انرسل</div></div>
       ${C.req?`<div class="tprog"><i style="width:${Math.round(C.ontime/C.req*100)}%;background:var(--ok)"></i></div><small class="sub">${Math.round(C.ontime/C.req*100)}% انرسلت في الوقت${C.pend?' · '+C.pend+' لسا وقتها ما خلص':''}</small>`:'<p class="sub">ما فيه قوائم مستحقة لهذا اليوم حتى الآن.</p>'}
-      ${C.missing.length?`<div class="x" style="margin-top:6px">ما انرسل:<br>• ${C.missing.map(esc).join('<br>• ')}</div>`:''}</div>
+      ${C.missing.length?`<details class="mdl"><summary>❌ ما انرسل (${C.missing.length})</summary><div class="x">• ${C.missing.map(esc).join('<br>• ')}</div></details>`:''}</div>
      <div class="card mcard"><div class="mh">👁️ متابعة المشرف</div>
       <div class="sub">قائمة المشرف: ${!C.needSup&&!C.supE?'ما فيه مشرف في توزيع هذا اليوم':C.supE?`أرسلها ${esc(supName)} ${hm(C.supE.firstTs||C.supE.ts)} ${supLate?`<span class="pill p-bad">⏰ متأخر ${fmtLate(supLate)}</span>`:'<span class="pill p-ok">في الوقت</span>'}`:'<span class="pill p-bad">ما انرسلت</span>'}</div>
       <div class="mstats" style="margin-top:8px"><div><b style="color:var(--ok)">${R.ontime}</b>راجعها في الوقت</div><div><b style="color:var(--warn)">${R.late}</b>راجعها متأخر</div><div><b style="color:var(--bad)">${R.missed}</b>ما راجعها</div></div>
       ${revDue?`<div class="tprog"><i style="width:${Math.round(R.ontime/revDue*100)}%;background:var(--ok)"></i></div><small class="sub">${Math.round(revDone/revDue*100)}% من القوائم انراجعت${R.pending?' · '+R.pending+' بانتظار المراجعة (الوقت ما خلص)':''}</small>`:'<p class="sub">ما فيه قوائم مستحقة المراجعة.</p>'}
       ${Object.keys(C.byRev).length?`<div class="sub" style="margin-top:6px">راجعها: ${Object.entries(C.byRev).map(([n,c])=>esc(n)+' ('+c+')').join('، ')}</div>`:''}
-      ${C.notRev.length?`<div class="x" style="margin-top:6px">ما انراجعت:<br>• ${C.notRev.map(esc).join('<br>• ')}</div>`:''}
-      <p class="sub" style="margin:8px 0 0;font-size:12px">المراجعة «في الوقت» إذا اعتمدها أو طلب إعادتها قبل نهاية الوردية (الصباح 3:00 م، المساء 12:00 ص).</p></div>`;
+      ${C.notRev.length?`<details class="mdl"><summary>ما انراجعت (${C.notRev.length})</summary><div class="x">• ${C.notRev.map(esc).join('<br>• ')}</div></details>`:''}
+      </div>`+repBtn;
     return}
   // month
   const [y,m]=boardMonth.split('-').map(Number),dim=new Date(y,m,0).getDate(),tdy=today();
@@ -2035,8 +2081,8 @@ function drawSheets(){const d=$('#dash');if(view!=='sheets')return;let n=0;
   }}
 /* ======================= app shell: ☰ menu ======================= */
 const isOwnerF=()=>ownerFlag;
-const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','🧑‍🍳','الموظفين اليوم'],['plan','🗓️','التوزيع'],['teamv','👥','توزيع الموظفين'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
-const TITLES={teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين اليوم',plan:'التوزيع',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
+const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','🧑‍🍳','الموظفين اليوم'],['plan','🗓️','التوزيع'],['teamv','👥','توزيع الموظفين'],['needs','🧰','احتياجات الفرع'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
+const TITLES={needs:'احتياجات الفرع',teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين اليوم',plan:'التوزيع',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
 let view='home';
 function setTitle(){const t=$('#tbTitle');if(!t)return;t.textContent=TITLES[view]||({week:t_('weekSched'),home:t_('home'),checklist:t_('myChecklist'),team:t_('team'),me:t_('myDetails')}[view])||''}
 function renderDrawer(){
@@ -2054,7 +2100,7 @@ function closeDrawer(){const d=$('#drawer');d.classList.remove('on');document.do
 function go(v){closeDrawer();
   if(v==='__pick'){forcePick=true;previewNew=false;ensureMgr(()=>{closeDash();go('home')});return}
   if(v==='__logout'){if(window.__logout)window.__logout();return}
-  if(v==='asbassam'||v==='asme'){if(!isOwnerF())return;asMgr=v==='asbassam'?'bassam':null;
+  if(v==='asbassam'||v==='asme'){if(!isOwnerF())return;asMgr=v==='asbassam'?'bassam':null;boardDate=today();
     if(asMgr){rpc0=rpc0||window.__rpc;window.__rpc=async()=>{toast('👁️ وضع المعاينة — ما ينحفظ شي');return {error:'preview'}}}else if(rpc0){window.__rpc=rpc0;rpc0=null}
     const pn=document.getElementById('pvnav');if(pn)pn.remove();
     if(!asMgr){ss.set('samraa_view','home');location.reload();return}
@@ -2070,6 +2116,7 @@ function go(v){closeDrawer();
   if(v==='vipmsg'){ensureMgr(openVip);return}
   if(v==='closing'){if(isCloser()&&!myMgr())openClose();else ensureMgr(()=>openClose());return}
   if(v==='teamv'){ensureMgr(()=>openTeamV());return}
+  if(v==='needs'){ensureMgr(()=>openNeeds());return}
   if(v==='week'){openWeek();return}
   if(['home','checklist','team','me'].includes(v)){try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     closeDash();setTitle();
