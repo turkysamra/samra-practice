@@ -417,7 +417,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v77</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v78</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1066,12 +1066,12 @@ function vipHTML(v,title,D){const its=v.items||[],chips=t=>String(t||'').split(/
 /* advertisers marked done disappear from the home page */
 function showVip(){const b=$('#vipMsg');if(!b)return;setTimeout(inboxSync,0);const v0=vipGet(vipMsg,today()),v=v0&&vipOpen(v0),ok=v&&((v.items||[]).length||v.note);b.hidden=!ok;if(!ok)return;
   b.innerHTML=vipHTML(v,'معلنين اليوم',today());return;}
-async function pushCard(){const b=$('#pushc');if(!b||!window.__push)return;const P=window.__push;let dis=false;try{dis=localStorage.getItem('samraa_push_x')==='1'}catch(e){}
+async function pushCard(box0){const b=box0||$('#pushc');if(!b||!window.__push)return;const P=window.__push;let dis=false;try{dis=!box0&&localStorage.getItem('samraa_push_x')==='1'}catch(e){}
   if(dis||await P.isOn()){b.hidden=true;return}
   const iosWeb=P.ios()&&!P.standalone();if(!P.ok()&&!iosWeb){b.hidden=true;return}
-  b.innerHTML=`<div class="pch"><b>🔔 ${esc(t_('pushTitle'))}</b><button class="pcx" aria-label="close">✕</button></div><div class="sub">${esc(iosWeb?t_('pushIos'):t_('pushWhy'))}</div>${iosWeb?'':`<button class="btn pri" id="pushOn">${esc(t_('pushOn'))}</button>`}<div class="err" id="pushE"></div>`;b.hidden=false;
+  b.innerHTML=`<div class="pch"><b>🔔 ${esc(t_('pushTitle'))}</b><button class="pcx" aria-label="close">✕</button></div><div class="sub">${esc(iosWeb?t_('pushIos'):box0?'يوصلك إشعار بالتصعيدات، واحتياجات الفرع، والمعلنين، وملخص آخر اليوم عن الموظفين.':t_('pushWhy'))}</div>${iosWeb?'':`<button class="btn pri" id="pushOn">${esc(t_('pushOn'))}</button>`}<div class="err" id="pushE"></div>`;b.hidden=false;
   b.querySelector('.pcx').onclick=()=>{try{localStorage.setItem('samraa_push_x','1')}catch(e){}b.hidden=true};
-  const on=b.querySelector('#pushOn');if(on)on.onclick=async()=>{on.disabled=true;try{await P.enable();b.hidden=true;toast(t_('pushDone'));if(isAdmin)setTimeout(()=>P.notify(uid,'سمراء ✓','التنبيهات شغالة على جوالك'),1500)}catch(e){on.disabled=false;$('#pushE').textContent=t_('pushFail')}}}
+  const on=b.querySelector('#pushOn');if(on)on.onclick=async()=>{on.disabled=true;try{await P.enable();b.hidden=true;toast(t_('pushDone'));if(isAdmin)setTimeout(()=>P.notify(uid,'سمراء ✓','التنبيهات شغالة على جوالك'),1500)}catch(e){on.disabled=false;b.querySelector('.err').textContent=t_('pushFail')}}}
 function showMsg(){const b=$('#staffMsg');if(!b)return;setTimeout(inboxSync,0);b.hidden=!(staffMsg&&staffMsg.text);if(staffMsg&&staffMsg.text)b.innerHTML=`<div class="smh">📢 ${esc(t_('todayMsg'))}</div><div class="smt">${esc(staffMsg.text)}</div>`}
 let mineLoaded=false;
 /* open the only checklist automatically, but never one that was already sent today */
@@ -1718,12 +1718,12 @@ async function mgmtPin(){
 }
 function openMgmt(){
   dashDir();const greetM=pureMgr()?`<div class="mhello"><span>أهلاً <b>${esc(meMgr.ar)}</b> 👋</span><small>${esc(meMgr.title)}</small></div>`:'';$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);dtab='mgmt';if(!['day','month','targets'].includes(mtab))mtab='day';
-  d.innerHTML=`<div class="fade">${greetM}${hello()}${pureMgr()?'<div id="mgrNeeds" hidden></div><div id="mgrEsc" hidden></div><div id="mgrVip" class="staffmsg vipmsg" style="margin-bottom:12px" hidden></div>':''}
+  d.innerHTML=`<div class="fade">${greetM}${hello()}${pureMgr()?'<div id="mpushc" class="pushc" hidden></div><div id="mgrNeeds" hidden></div><div id="mgrEsc" hidden></div><div id="mgrVip" class="staffmsg vipmsg" style="margin-bottom:12px" hidden></div>':''}
    <div class="tabs"><button data-m="day">اليوم</button><button data-m="month">الشهر</button><button data-m="targets">الأهداف</button></div>
    <div class="datebar mdbar" id="mdBar"><button class="btn sm" id="mdprev">السابق</button><label class="dpick"><span id="mddlbl"></span><input type="date" id="mddate" aria-label="اختر اليوم"></label><button class="btn sm" id="mdnext">التالي</button><button class="btn sm" id="mdtoday">اليوم</button></div>
    <div class="datebar" id="mmBar" hidden><button class="btn" id="mmprev">→</button><input type="month" id="mmonth"><button class="btn" id="mmnext">←</button></div>
    <div id="mbody"><div class="msg">جاري التحميل…</div></div></div>`;
-  $('#mddate').value=boardDate;$('#mmonth').value=boardMonth;$('#mddlbl').textContent=dayName(boardDate);if(pureMgr()){mgrVip();needsLoad().then(()=>needsRefresh());mgrEsc()}
+  $('#mddate').value=boardDate;$('#mmonth').value=boardMonth;$('#mddlbl').textContent=dayName(boardDate);if(pureMgr()){pushCard($('#mpushc'));mgrVip();needsLoad().then(()=>needsRefresh());mgrEsc()}
 
   const setD=v=>{boardDate=v;$('#mddate').value=v;$('#mddlbl').textContent=dayName(v);renderMgmt()};
   $('#mdprev').onclick=()=>setD(shiftDay(boardDate,-1));$('#mdnext').onclick=()=>setD(shiftDay(boardDate,1));$('#mdtoday').onclick=()=>setD(today());
