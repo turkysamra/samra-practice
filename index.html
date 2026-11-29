@@ -417,7 +417,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v76</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v77</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -601,7 +601,8 @@ const ROLES=[
 {id:'clean_pm1',ar:'كلينر – المساء القسم 1',sheets:['clean_pm1'],shift:'pm'},
 {id:'clean_pm2',ar:'كلينر – المساء القسم 2',sheets:['clean_pm2'],shift:'pm'},
 {id:'bar_sup',ar:'مشرف البار',sheets:['bar_sup','dreport']},
-{id:'service',ar:'سيرفس (تنزيل طلبات)',sheets:[]}];
+{id:'service',ar:'سيرفس (تنزيل طلبات)',sheets:[]},
+{id:'barista_nl',ar:'باريستا (بدون قائمة)',sheets:[]}];
 const roleById=Object.fromEntries(ROLES.map(r=>[r.id,r]));
 const shiftOf=s=>(s&&(s.shift||(roleById[s.role]&&roleById[s.role].shift)))||'';
 const inShift=(it,sh)=>it[3]==null||!SHIFTS[sh]||(it[3]>=SHIFTS[sh].from&&it[3]<=SHIFTS[sh].to);
@@ -733,7 +734,7 @@ const SEC={'أ. التجهيز والمعدات':['A. Setup & Equipment','A. त
 'القسم 1':['Section 1','सेक्शन 1','সেকশন ১'],'القسم 2':['Section 2','सेक्शन 2','সেকশন ২'],'الزجاج':['Glass','कांच','কাচ']};
 /* sheet & station names: id → [English, Hindi, Bengali] */
 const SHEETN={bar_sup:['Bar Supervisor','बार सुपरवाइज़र','বার সুপারভাইজার'],dreport:['Daily report','दैनिक रिपोर्ट','দৈনিক রিপোর্ট'],supervisor:['Shift Supervisor','शिफ्ट सुपरवाइज़र','শিফট সুপারভাইজার'],cashier_am:['Morning Cashier','सुबह का कैशियर','সকালের ক্যাশিয়ার'],cashier:['Evening Cashier','शाम का कैशियर','সন্ধ্যার ক্যাশিয়ার'],bar:['Bar Opening & Closing','बार खोलना और बंद करना','বার খোলা ও বন্ধ'],display:['Display & Chiller','डिस्प्ले और चिलर','ডিসপ্লে ও চিলার'],reception:['Reception & Outdoor','रिसेप्शन और बाहरी क्षेत्र','রিসেপশন ও বাইরের এলাকা'],clean_am:['Cleaner – Morning','क्लीनर – सुबह','ক্লিনার – সকাল'],clean_pm1:['Cleaner – Evening S1 (1–10)','क्लीनर – शाम सेक्शन 1 (1–10)','ক্লিনার – সন্ধ্যা সেকশন ১ (১–১০)'],clean_pm2:['Cleaner – Evening S2 (11–19)','क्लीनर – शाम सेक्शन 2 (11–19)','ক্লিনার – সন্ধ্যা সেকশন ২ (১১–১৯)'],restroom:['Restroom Log · every 30 min','शौचालय लॉग · हर 30 मिनट','ওয়াশরুম লগ · প্রতি ৩০ মিনিট'],avg:['Sales & average · every 2 hours','बिक्री और औसत · हर 2 घंटे','বিক্রি ও গড় · প্রতি ২ ঘণ্টা']};
-const ROLEN={bar_sup:['Bar supervisor','बार सुपरवाइज़र','বার সুপারভাইজার'],service:['Service (order runner)','सर्विस (ऑर्डर पहुँचाना)','সার্ভিস (অর্ডার পৌঁছানো)'],supervisor:['Shift supervisor','शिफ्ट सुपरवाइज़र','শিফট সুপারভাইজার'],cashier_am:['Morning cashier','सुबह का कैशियर','সকালের ক্যাশিয়ার'],cashier:['Evening cashier','शाम का कैशियर','সন্ধ্যার ক্যাশিয়ার'],barista:['Barista','बरिस्ता','বারিস্তা'],display:['Display','डिस्प्ले','ডিসপ্লে'],reception:['Reception','रिसेप्शन','রিসেপশন'],clean_am:['Cleaner – Morning','क्लीनर – सुबह','ক্লিনার – সকাল'],clean_pm1:['Cleaner – Evening S1','क्लीनर – शाम सेक्शन 1','ক্লিনার – সন্ধ্যা সেকশন ১'],clean_pm2:['Cleaner – Evening S2','क्लीनर – शाम सेक्शन 2','ক্লিনার – সন্ধ্যা সেকশন ২']};
+const ROLEN={barista_nl:['Barista','बरिस्ता','বারিস্তা'],bar_sup:['Bar supervisor','बार सुपरवाइज़र','বার সুপারভাইজার'],service:['Service (order runner)','सर्विस (ऑर्डर पहुँचाना)','সার্ভিস (অর্ডার পৌঁছানো)'],supervisor:['Shift supervisor','शिफ्ट सुपरवाइज़र','শিফট সুপারভাইজার'],cashier_am:['Morning cashier','सुबह का कैशियर','সকালের ক্যাশিয়ার'],cashier:['Evening cashier','शाम का कैशियर','সন্ধ্যার ক্যাশিয়ার'],barista:['Barista','बरिस्ता','বারিস্তা'],display:['Display','डिस्प्ले','ডিসপ্লে'],reception:['Reception','रिसेप्शन','রিসেপশন'],clean_am:['Cleaner – Morning','क्लीनर – सुबह','ক্লিনার – সকাল'],clean_pm1:['Cleaner – Evening S1','क्लीनर – शाम सेक्शन 1','ক্লিনার – সন্ধ্যা সেকশন ১'],clean_pm2:['Cleaner – Evening S2','क्लीनर – शाम सेक्शन 2','ক্লিনার – সন্ধ্যা সেকশন ২']};
 const SHIFTN={am:['Morning shift','सुबह की शिफ्ट','সকালের শিফট'],pm:['Evening shift','शाम की शिफ्ट','সন্ধ্যার শিফট']};
 const SHIFTH={am:'6:30 AM – 3:00 PM',pm:'3:30 PM – 12:00 AM'};
 /* UI strings: key → [Arabic, English, Hindi, Bengali] */
