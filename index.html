@@ -398,6 +398,7 @@ html.pvon body{padding-bottom:80px}
 /*../patch63.css*/.nd{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.needc .nd:first-of-type{border-top:0}
 .ndx{flex:1;min-width:0}.ndt{font-weight:600;font-size:14.5px;line-height:1.35}.ndm{font-size:12px;color:var(--mut);margin-top:1px}.ndm .link{font-size:12px;padding:0}
 .ndok{flex:none;padding:6px 12px;min-height:36px}.needc .mh{margin-bottom:4px}.ndmore summary{cursor:pointer;font-weight:600;color:var(--gold,#8a6a2f);padding:8px 0 2px}
+/*../patch64.css*/.wkd{display:block;font-size:10px;font-weight:500;opacity:.75}.wl{background:#e9f5ec!important;color:#1f5e2b!important;font-size:11px}
 .copy{direction:ltr;user-select:all;color:var(--fg)}
 .pin{max-width:340px;margin:12dvh auto 0;text-align:center}
 .pin input{text-align:center;font-size:26px;letter-spacing:10px;direction:ltr}
@@ -417,7 +418,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v78</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v79</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -856,7 +857,10 @@ const pkey=(u,s)=>(s&&s.rid)||('u_'+u);
 /* a name is bound to one account only after the supervisor confirms it */
 function approval(){const p=staff&&staff.rid&&rosterById()[staff.rid];if(!p)return 'none';if(p.uid===uid)return 'ok';return p.uid?'taken':'pending'}
 async function bindName(u,rid){const list=JSON.parse(JSON.stringify(roster)).map(p=>{if(p.uid===u&&p.id!==rid)delete p.uid;if(p.id===rid)p.uid=u;return p});await db.doc('roster/list').set({people:list,ts:Date.now()});roster=list}
-function planFor(date,k){const o=planD[date];if(o&&o.assign)return o.assign[k]||null;const p=rosterById()[k];if(!p)return null;const d=dowOf(date),w=p.w&&p.w[d];return {st:(w?w.st:p.st)||[],sh:(w&&w.sh)||p.sh||'am',tm:(w&&w.tm)||p.tm||'',off:p.off!=null&&p.off!==''&&Number(p.off)===d}}
+/* leaves: an employee off for one or more dates (plan/leaves) — they show as off everywhere on those days */
+let leaves=[];const onLeave=(date,k)=>leaves.find(l=>l&&l.pid===k&&date>=l.from&&date<=l.to)||null;
+function planFor(date,k){const a=planFor0(date,k);if(!a)return a;const L=onLeave(date,k);return L?{...a,st:[],off:true,leave:L.note||true}:a}
+function planFor0(date,k){const o=planD[date];if(o&&o.assign)return o.assign[k]||null;const p=rosterById()[k];if(!p)return null;const d=dowOf(date),w=p.w&&p.w[d];return {st:(w?w.st:p.st)||[],sh:(w&&w.sh)||p.sh||'am',tm:(w&&w.tm)||p.tm||'',off:p.off!=null&&p.off!==''&&Number(p.off)===d}}
 const tmFor=(date,k)=>{const a=planFor(date,k);return (a&&a.tm)||''};
 const hoursOf=(a,sh,l)=>(a&&a.tm&&fmtTm(a.tm,l))||(l==='ar'?SHIFTS[sh||'am'].hours:SHIFTH[sh||'am']);
 function needFor(date,k,s){const a=planFor(date,k);if(!a){const r=roleById[(s||{}).role];return r&&!(s&&s.rid)?r.sheets:[]}if(a.off)return [];return [...new Set((a.st||[]).flatMap(r=>roleById[r]?roleById[r].sheets:[]))]}
@@ -931,7 +935,8 @@ async function init(){
   try{db.doc('plan/sheets').onSnapshot(s=>{const n=s.exists?(s.data().ov||{}):{};if(JSON.stringify(n)===JSON.stringify(sheetOV))return;applySheets(n);if(staff&&staff.rid&&$('#secTasks')&&!document.querySelector('.task.open'))tasks();else refreshPills()},()=>{})}catch(e){}
   const mo_=today().slice(0,7),pm_=(()=>{const [y,mm]=mo_.split('-').map(Number);const t=new Date(y,mm-2,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')})();
   const G=p=>{const r=db.doc(p);return (r.getFast?r.getFast():r.get()).catch(()=>null)};
-  const [sv,s,r,b,a1,a2,mg]=await Promise.all([G('plan/sheets'),G('staff/'+uid),G('roster/list'),G('plan/'+today()),G('plan/award_'+mo_),G('plan/award_'+pm_),isAdmin?G('admin/managers'):null]);
+  const [sv,s,r,b,a1,a2,mg,lv]=await Promise.all([G('plan/sheets'),G('staff/'+uid),G('roster/list'),G('plan/'+today()),G('plan/award_'+mo_),G('plan/award_'+pm_),isAdmin?G('admin/managers'):null,G('plan/leaves')]);
+  try{leaves=lv&&lv.exists?((lv.data()||{}).items||[]):[]}catch(e){}
   try{applySheets(sv&&sv.exists?(sv.data().ov||{}):{})}catch(e){}
   try{staff=s&&s.exists?s.data():null;roster=r&&r.exists?(r.data().people||[]):[];if(b&&b.exists)ingestPlan(today(),b.data())}catch(e){}
   if(staff&&staff.lang&&LANGS[staff.lang]){lang=staff.lang;ls.set('samraa_lang',lang);applyLang()}
@@ -1036,6 +1041,7 @@ function watchPlan(){
   try{db.doc('roster/list').onSnapshot(s=>{roster=s.exists?(s.data().people||[]):[];chk()},()=>{})}catch(e){}
   const subDay=()=>{try{if(dayUnsub)dayUnsub();if(msgUnsub)msgUnsub();const d=today();dayUnsub=db.doc('plan/'+d).onSnapshot(s=>{if(s.exists)ingestPlan(d,s.data());else delete planD[d];chk()},()=>{});msgUnsub=db.doc('plan/msg_'+d).onSnapshot(s=>{staffMsg=s.exists?s.data():null;showMsg()},()=>{})}catch(e){}};
   try{db.doc('vip/'+uid).onSnapshot(s=>{vipMsg=s.exists?s.data():null;showVip()},()=>{})}catch(e){}
+  try{db.doc('plan/leaves').onSnapshot(s=>{leaves=s.exists?((s.data()||{}).items||[]):[];try{chk()}catch(e){}},()=>{})}catch(e){}
   subDay();let curDay=today();
   const tick=()=>{if(today()!==curDay){curDay=today();subDay();if(vD===today())vD=null;if(!$('#reg')){greet();tasks()}}else if(lockAt!=null&&!vD&&nowWorkMin()>=lockAt&&!$('#reg')){tasks()}else refreshPills()};
   setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
@@ -1187,6 +1193,26 @@ function teamView(d0,box0){const box=box0||$('#team');if(!box)return;const d=d0|
     h+=`<div class="sec">${esc(shiftName(k))} · ${esc(shiftHours(k))}</div>`+rows.map(p=>{const a=planFor(d,p.id);return `<div class="trow${p.id===myKey?' me':''}"><b>${esc(nm(p))}</b><span>${esc(a.st.map(roleName).join(' + '))}${a.tm&&a.tm!==SHDEF[k]?`<small class="tmh">${esc(fmtTm(a.tm,lang))}</small>`:''}</span></div>`}).join('')}
   const off=roster.filter(p=>{const a=planFor(d,p.id);return a&&a.off});if(off.length)h+=`<div class="sec">${esc(t_('offList'))} 🌴</div><div class="sub" style="padding:4px 2px">${off.map(p=>esc(nm(p))).join('، ')}</div>`;
   box.innerHTML=h||`<p class="sub">${esc(t_('noAssign'))}</p>`}
+/* ===== leaves page: give someone one or more days off ===== */
+async function openLeaves(){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();
+  try{const r=await db.doc('plan/leaves').get();leaves=r.exists?((r.data()||{}).items||[]):[]}catch(e){}if(view!=='leaves')return;
+  const t0=today(),cur=leaves.filter(l=>l.to>=t0).sort((a,b)=>a.from<b.from?-1:1),past=leaves.filter(l=>l.to<t0).sort((a,b)=>a.from<b.from?1:-1).slice(0,15);
+  const nm=id=>{const p=roster.find(x=>x.id===id);return p?(p.ar||p.name):id},days=l=>Math.round((new Date(l.to)-new Date(l.from))/864e5)+1;
+  const row=(l,live)=>`<div class="nd" data-lid="${esc(l.id)}"><div class="ndx"><div class="ndt">🌴 ${esc(nm(l.pid))} — ${days(l)===1?'يوم واحد':days(l)+' أيام'}</div><div class="ndm">${esc(dayName(l.from))}${l.to!==l.from?' ← '+esc(dayName(l.to)):''}${l.note?' · '+esc(l.note):''}</div></div>${live&&can('plan')?'<button type="button" class="btn sm" data-ldel="1">إلغاء</button>':''}</div>`;
+  d.innerHTML=`<div class="fade stack">${can('plan')?`<div class="card stack"><h2>🌴 إعطاء إجازة</h2><p class="sub" style="margin-top:-6px">الموظف يطلع «إجازة» في الجدول والتوزيع، وما تطلع له قوائم ولا تذكيرات في الأيام هذي.</p>
+    <label class="lbl">الموظف<select id="lv_p"><option value="">— اختر —</option>${roster.map(p=>`<option value="${esc(p.id)}">${esc(p.ar||p.name)}</option>`).join('')}</select></label>
+    <label class="lbl">من يوم<input type="date" id="lv_f" value="${t0}"></label>
+    <label class="lbl">كم يوم<select id="lv_n">${[1,2,3,4,5,6,7,10,14,21,30].map(n=>`<option value="${n}">${n===1?'يوم واحد':n+' أيام'}</option>`).join('')}</select></label>
+    <label class="lbl">ملاحظة (اختياري)<input id="lv_t" maxlength="80" placeholder="مثلاً: إجازة اضطرارية"></label>
+    <div class="err" id="lv_e"></div><button class="btn pri" id="lv_s">حفظ الإجازة</button></div>`:''}
+   <div class="card stack"><div class="mh">الحالية والجاية</div>${cur.length?cur.map(l=>row(l,true)).join(''):'<p class="sub" style="margin:0">ما فيه إجازات.</p>'}</div>
+   ${past.length?`<details class="card"><summary class="mh" style="cursor:pointer">السابقة</summary>${past.map(l=>row(l,false)).join('')}</details>`:''}</div>`;
+  const save=async fn=>{const r=await db.doc('plan/leaves').get(),D=r.exists?(r.data()||{}):{};D.items=Array.isArray(D.items)?D.items:[];fn(D);D.items=D.items.filter(l=>l.to>=addDays(t0,-60));await db.doc('plan/leaves').set(D);leaves=D.items};
+  const sb=$('#lv_s');if(sb)sb.onclick=async()=>{const pid=$('#lv_p').value,f=$('#lv_f').value,n=+$('#lv_n').value,note=$('#lv_t').value.trim().slice(0,80);
+    if(!pid){$('#lv_e').textContent='اختر الموظف';return}if(!f){$('#lv_e').textContent='اختر اليوم';return}sb.disabled=true;
+    try{await save(D=>D.items.push({id:Date.now().toString(36),pid,from:f,to:addDays(f,n-1),note,by:uid,ts:Date.now()}));toast('انحفظت الإجازة 🌴');openLeaves()}catch(x){sb.disabled=false;$('#lv_e').textContent='ما انحفظ — جرب مرة ثانية'}};
+  d.onclick=async e=>{const b=e.target.closest('[data-ldel]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='متأكد؟';return}
+    const id=b.closest('[data-lid]').dataset.lid;try{await save(D=>{D.items=D.items.filter(l=>l.id!==id)});toast('انلغت');openLeaves()}catch(x){}}}
 /* ===== branch needs: Turki (or Bassam) adds, Bassam sees them every day on his home until he marks them done ===== */
 let needsD={items:[]};
 async function needsLoad(){try{const r=await db.doc('plan/needs').get();needsD=r.exists?(r.data()||{items:[]}):{items:[]};if(!Array.isArray(needsD.items))needsD.items=[]}catch(e){}return needsD}
@@ -1324,9 +1350,9 @@ async function sha(t){const s='samraa:'+t;try{if(crypto.subtle){const b=await cr
 let fails=0,lockUntil=0;
 const MANAGERS=[
  {id:'moath',ar:'معاذ',title:'المدير التنفيذي',home:'idara',nav:['m_day','m_month']},
- {id:'bassam',ar:'بسام',title:'مدير الفرع',home:'idara',nav:['needs','review','staff','teamv','sheets','closing','month','reports','m_day','m_month','m_targets']},
+ {id:'bassam',ar:'بسام',title:'مدير الفرع',home:'idara',nav:['needs','review','staff','teamv','leaves','sheets','closing','month','reports','m_day','m_month','m_targets']},
  {id:'hamad',ar:'حمد',title:'R&D',home:'idara',nav:['m_day','m_month']},
- {id:'turki',ar:'تركي',title:'مشرف وردية',home:'manager',staffMgr:true,nav:['review','staff','plan','needs','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
+ {id:'turki',ar:'تركي',title:'مشرف وردية',home:'manager',staffMgr:true,nav:['review','staff','plan','leaves','needs','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
 let forcePick=false,mgrMap={},meMgr=null,pvId=null;
 /* owner: identity is a local preview choice (default تركي); others: the mapping the owner confirmed */
 function myMgr(){if(isOwnerF())return mgrById(asMgr||'turki');return mgrById(mgrMap[uid])}
@@ -2042,15 +2068,18 @@ async function clPrintDay(V){let A=null,P=null;try{const [a,p]=await Promise.all
 function openWeek(){closeDash();if(lang==='ar'||isAdmin)dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();
   const ar=lang==='ar'||isAdmin,DN=ar?DOW:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],tdow=dowOf(today());
   const nm=p=>ar?(p.ar||p.name):(p.name||p.ar);
-  const cell=(p,dw)=>{if(p.off!=null&&p.off!==''&&Number(p.off)===dw)return `<td class="wo">${esc(ar?'إجازة':'OFF')}</td>`;
+  const wk0=addDays(today(),wkOff*7),w0=addDays(wk0,-((dowOf(wk0)-DOWORDER[0]+7)%7)),dateOf=dw=>addDays(w0,(dw-DOWORDER[0]+7)%7);
+  const cell=(p,dw)=>{const L=onLeave(dateOf(dw),p.id);if(L)return `<td class="wo wl" title="${esc(L.note||'')}">🌴 ${esc(ar?'إجازة':'Leave')}</td>`;
+    if(p.off!=null&&p.off!==''&&Number(p.off)===dw)return `<td class="wo">${esc(ar?'إجازة':'OFF')}</td>`;
     const w=p.w&&p.w[dw],sh=(w&&w.sh)||p.sh||'am',tm=(w&&w.tm)||p.tm||SHDEF[sh],[a,b]=tm.split('-'),l=ar?'ar':'en';
     return `<td class="${sh==='am'?'wam':'wpm'}${tm!==(p.tm||SHDEF[p.sh||'am'])?' wdf':''}"><span>${esc(fmtMin(toMin(a),l))}</span><span>${esc(fmtMin(toMin(b),l))}</span></td>`};
   const rows=[...roster].sort((x,y)=>((x.sh||'am')==='am'?0:1)-((y.sh||'am')==='am'?0:1));
-  d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>📅 ${esc(ar?'جدول الدوام':t_('weekSched'))}</h2><p class="sub" style="margin-top:-6px">${esc(ar?'دوام كل موظف خلال الأسبوع. اللون الذهبي = يوم مختلف عن دوامه المعتاد.':'Each person\'s hours for the week. Gold = different from their usual hours.')}</p></div>
-   <div class="card wkc"><div class="wkx"><table class="wk"><thead><tr><th>${esc(ar?'الموظف':'Name')}</th>${DOWORDER.map(dw=>`<th class="${dw===tdow?'wt':''}">${esc(DN[dw])}</th>`).join('')}</tr></thead>
-   <tbody>${rows.map(p=>`<tr class="${p.id===myKey?'wme':''}"><th>${esc(nm(p))}</th>${DOWORDER.map(dw=>cell(p,dw).replace('<td class="','<td class="'+(dw===tdow?'wt ':''))).join('')}</tr>`).join('')}</tbody></table></div></div>
+  d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>📅 ${esc(ar?'جدول الدوام':t_('weekSched'))}</h2><div class="datebar"><button class="btn sm" id="wkp">${esc(ar?'الأسبوع السابق':'Prev week')}</button><b style="flex:1;text-align:center">${esc(wkOff===0?(ar?'هذا الأسبوع':'This week'):wkOff===1?(ar?'الأسبوع الجاي':'Next week'):wkOff===-1?(ar?'الأسبوع الماضي':'Last week'):'')}</b><button class="btn sm" id="wkn">${esc(ar?'الأسبوع الجاي':'Next week')}</button></div><p class="sub" style="margin-top:-6px">${esc(ar?'دوام كل موظف خلال الأسبوع. اللون الذهبي = يوم مختلف عن دوامه المعتاد.':'Each person\'s hours for the week. Gold = different from their usual hours.')}</p></div>
+   <div class="card wkc"><div class="wkx"><table class="wk"><thead><tr><th>${esc(ar?'الموظف':'Name')}</th>${DOWORDER.map(dw=>`<th class="${dw===tdow&&!wkOff?'wt':''}">${esc(DN[dw])}<small class="wkd">${+dateOf(dw).slice(8)}/${+dateOf(dw).slice(5,7)}</small></th>`).join('')}</tr></thead>
+   <tbody>${rows.map(p=>`<tr class="${p.id===myKey?'wme':''}"><th>${esc(nm(p))}</th>${DOWORDER.map(dw=>cell(p,dw).replace('<td class="','<td class="'+(dw===tdow&&!wkOff?'wt ':''))).join('')}</tr>`).join('')}</tbody></table></div></div>
    ${can('plan')?`<button class="btn" id="wkedit">${esc('✏️ تعديل الجدول')}</button>`:''}</div>`;
-  const e=$('#wkedit');if(e)e.onclick=()=>go('plan')}
+  const e=$('#wkedit');if(e)e.onclick=()=>go('plan');$('#wkp').onclick=()=>{wkOff--;openWeek()};$('#wkn').onclick=()=>{wkOff++;openWeek()}}
+let wkOff=0;
 /* ======================= checklist editor (owner) ======================= */
 let edSel=null,edItems=[],edDirty=false,edArm=null;
 const rolesUsing=id=>ROLES.filter(r=>r.sheets.includes(id)).map(r=>r.ar).join('، ');
@@ -2088,8 +2117,8 @@ function drawSheets(){const d=$('#dash');if(view!=='sheets')return;let n=0;
   }}
 /* ======================= app shell: ☰ menu ======================= */
 const isOwnerF=()=>ownerFlag;
-const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','🧑‍🍳','الموظفين اليوم'],['plan','🗓️','التوزيع'],['teamv','👥','توزيع الموظفين'],['needs','🧰','احتياجات الفرع'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
-const TITLES={needs:'احتياجات الفرع',teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين اليوم',plan:'التوزيع',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
+const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','🧑‍🍳','الموظفين اليوم'],['plan','🗓️','التوزيع'],['teamv','👥','توزيع الموظفين'],['leaves','🌴','الإجازات'],['needs','🧰','احتياجات الفرع'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
+const TITLES={leaves:'الإجازات',needs:'احتياجات الفرع',teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين اليوم',plan:'التوزيع',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
 let view='home';
 function setTitle(){const t=$('#tbTitle');if(!t)return;t.textContent=TITLES[view]||({week:t_('weekSched'),home:t_('home'),checklist:t_('myChecklist'),team:t_('team'),me:t_('myDetails')}[view])||''}
 function renderDrawer(){
@@ -2124,7 +2153,8 @@ function go(v){closeDrawer();
   if(v==='closing'){if(isCloser()&&!myMgr())openClose();else ensureMgr(()=>openClose());return}
   if(v==='teamv'){ensureMgr(()=>openTeamV());return}
   if(v==='needs'){ensureMgr(()=>openNeeds());return}
-  if(v==='week'){openWeek();return}
+  if(v==='leaves'){ensureMgr(()=>openLeaves());return}
+  if(v==='week'){wkOff=0;openWeek();return}
   if(['home','checklist','team','me'].includes(v)){try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     closeDash();setTitle();
     if(v==='me'){register(true);scrollTo(0,0);return}
