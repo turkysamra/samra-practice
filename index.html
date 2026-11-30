@@ -418,7 +418,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v80</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v81</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1266,13 +1266,17 @@ function toggle(id){
 const num=v=>{const n=parseFloat(String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d)).replace(/,/g,''));return isFinite(n)?n:null};
 const sar=n=>n==null?'—':n.toFixed(1);
 function avgCalc(slots,idxs){const out={};let po=0,ps=0;for(const i of idxs){const x=slots[i]||{},o=num(x.o),s=num(x.s);if(o&&s!=null){const io=o-po,is=s-ps;out[i]={avg:s/o,iavg:io>0?is/io:null};po=o;ps=s}}return out}
+const AVGBK='samraa_avg_pend';
+function avgBk(k,v){try{if(v===undefined){const o=JSON.parse(localStorage.getItem(AVGBK)||'null');return o&&o.k===k?o.slots:null}if(v)localStorage.setItem(AVGBK,JSON.stringify({k,slots:v}));else localStorage.removeItem(AVGBK)}catch(e){return null}}
 function avgForm(id,box,prev){
-  const s=byId[id],sl=prev.slots||{},idxs=visIdx(s,myShift());
+  const s=byId[id],sl={...(prev.slots||{})},idxs=visIdx(s,myShift());box.dataset.known=Object.keys(prev.slots||{}).join(',');
+  const bk=avgBk(key(id));let unsent=false;if(bk)Object.entries(bk).forEach(([i,x])=>{if(!sl[i]||(sl[i].o!==x.o||sl[i].a!==x.a)){sl[i]=x;unsent=true}});
   box.innerHTML=`<p class="sub" style="margin:0 0 6px">${esc(t_('avgHelp'))}</p>
    <div class="avgsum nos"><div><b id="as_o">—</b>${esc(t_('orders'))}</div><div><b id="as_d">—</b>${esc(t_('avgShift'))}</div></div>
    <div class="avgrow nos hd"><span>${esc(t_('time'))}</span><span>${esc(t_('orders'))}</span><span>${esc(t_('avg'))}</span></div>`
    +idxs.map(i=>{const it=s.items[i];return `<div class="avgrow nos" data-slot="${i}"><span>${esc(lang==='ar'?it[1].replace('الساعة ',''):it[0])}</span><input inputmode="numeric" data-o placeholder="0" value="${esc((sl[i]||{}).o||'')}"><input inputmode="decimal" data-av placeholder="0" value="${esc((sl[i]||{}).a||'')}"></div>`}).join('')
    +`<label class="lbl" style="margin-top:12px">${esc(t_('avgNotes'))}<textarea data-notes>${esc(prev.notes||'')}</textarea></label><div class="err" data-err></div><button class="btn pri" data-send>${esc(t_('sendShort'))}</button><p class="sub" style="text-align:center;margin-top:6px">${esc(t_('autosaveNum'))}</p>`;
+  if(unsent){const er=box.querySelector('[data-err]');er.textContent=['فيه أرقام ما انرسلت — اضغط إرسال','Some numbers were not sent — tap Send','कुछ नंबर नहीं भेजे गए — भेजें दबाएँ','কিছু সংখ্যা পাঠানো হয়নি — পাঠান চাপুন'][Math.max(0,['ar','en','hi','bn'].indexOf(lang))]}
   const calc=()=>{const ss_=readSlots(box);let lo=null,ls_=null,la=null;idxs.forEach(i=>{const x=ss_[i];if(!x)return;if(num(x.o)!=null)lo=num(x.o);if(num(x.s)!=null)ls_=num(x.s);if(num(x.a)!=null)la=num(x.a)});$('#as_o').textContent=lo==null?'—':lo;$('#as_d').textContent=la==null?'—':String(la)};calc();
   let at=null;box.querySelectorAll('[data-o],[data-av]').forEach(x=>x.oninput=()=>{calc();clearTimeout(at);at=setTimeout(()=>save(id,box,true),1200)});
   box.querySelector('[data-send]').onclick=()=>save(id,box,false);
@@ -1322,12 +1326,18 @@ function form0(id){
   box.querySelectorAll('[data-i]').forEach(c=>c.onchange=()=>{if(c.checked){const row=c.closest('.item');row.classList.remove('isx');const xb=row.querySelector('[data-x]');if(xb)xb.setAttribute('aria-pressed','false')}upd();if(s.auto){clearTimeout(at);at=setTimeout(()=>save(id,box,true),700)}});
   box.querySelector('[data-send]').onclick=()=>save(id,box,false);
 }
-let saving=false,pendSave=null;
+let saving=false,pendSave=null,pendSend=null;
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 async function save(id,box,silent){
-  if(saving){if(silent)pendSave=[id,box];return}saving=true;
+  if(saving){if(silent)pendSave=[id,box];else{pendSend=[id,box];const bb=box.querySelector('[data-send]');if(bb)bb.disabled=true}return}saving=true;
   const s=byId[id],sh=myShift(),b=box.querySelector('[data-send]'),er=box.querySelector('[data-err]');if(!silent)b.disabled=true;er.textContent='';
   const checks={},vals={};let slots=null;
-  if(s.type==='avg'){slots=readSlots(box);{const ps=((mine[key(id)]||{}).slots)||{};Object.entries(slots).forEach(([i,x])=>{const p=ps[i];x.t=p&&p.t?p.t:Date.now()})}Object.entries(slots).forEach(([i,x])=>{if(num(x.o)&&num(x.s)!=null)checks[i]=true})}
+  if(s.type==='avg'){slots=readSlots(box);avgBk(key(id),slots);
+    /* keep hours saved from another device / an older open page: the form only replaces the hours it knows about */
+    try{const fr=await withTO(db.doc('submissions/'+uid).get(),12000),sv=fr.exists?unpackE((fr.data()||{})[key(id)]):null,known=(box.dataset.known||'').split(',').filter(Boolean);
+      if(sv&&sv.slots)Object.entries(sv.slots).forEach(([i,x])=>{if(!slots[i]&&!known.includes(String(i))&&x&&(x.o||x.a)){slots[i]=x;const r=box.querySelector(`[data-slot="${i}"]`);if(r){r.querySelector('[data-o]').value=x.o||'';r.querySelector('[data-av]').value=x.a||''}}});
+      if(sv)mine={...mine,[key(id)]:{...(mine[key(id)]||{}),...sv}}}catch(e){}
+    {const ps=((mine[key(id)]||{}).slots)||{};Object.entries(slots).forEach(([i,x])=>{const p=ps[i];x.t=p&&p.t?p.t:Date.now()})}Object.entries(slots).forEach(([i,x])=>{if(num(x.o)&&num(x.s)!=null)checks[i]=true})}
   box.querySelectorAll('[data-i]').forEach(c=>{if(c.checked)checks[c.dataset.i]=true});
   box.querySelectorAll('[data-v]').forEach(c=>{if(c.value.trim())vals[c.dataset.v]=c.value.trim().slice(0,20)});
   const xs={};let xmiss=null;box.querySelectorAll('.item.isx [data-xr]').forEach(r=>{const v=r.value.trim().slice(0,200);if(!v&&!xmiss)xmiss=r;xs[r.dataset.xr]=v});
@@ -1335,11 +1345,11 @@ async function save(id,box,silent){
   let rp=null;if(s.type==='report'){rp={__v:box.dataset.rv||''};box.querySelectorAll('[data-rk]').forEach(x=>{rp[x.dataset.rk]=x.value.trim().slice(0,2000);if(rp[x.dataset.rk])checks[+x.dataset.si]=true})}
   const prevE=mine[key(id)];const entry={sheet:id,date:today(),firstTs:(prevE&&(prevE.firstTs||prevE.ts))||Date.now(),checks,vals,...(timed(id)?{tm:tmFor(today(),myKey),due:dueTs(today(),myShift(),id,tmFor(today(),myKey))}:{}),...(Object.keys(xs).length?{xs}:{}),...(!s.type&&!s.auto?{lab:s.items.map(it=>it[0]==='#'?'#':it[1])}:{}),...(rp?{rep:rp}:{}),notes:((box.querySelector('[data-notes]')||{}).value||'').trim().slice(0,1000),done:Object.keys(checks).length,total:rp?repSecs(rp.__v).length:visIdx(s,sh).length,...(slots?{slots}:{}),by:uid,shift:sh,ts:Date.now()};
   const ref=db.doc('submissions/'+uid),f={[key(id)]:packE(entry)};
-  try{await upsert(ref,f);
-    mine={...mine,[key(id)]:entry};refreshPills();
+  try{await withTO(upsert(ref,f),15000);
+    mine={...mine,[key(id)]:entry};refreshPills();if(slots){avgBk(key(id),null);box.dataset.known=Object.keys(slots).join(',')}
     if(silent)toast(t_('savedToast'));else{editing[id]=false;toast(t_('sentToast'));toggle(id);if(window.__push&&window.__push.submitted)window.__push.submitted(id,entry.date,s.ar,!!(prevE||mine[rkey(entry.date,id)]))}
   }catch(e){er.textContent=t_('sendErr')}
-  finally{saving=false;if(b)b.disabled=false;if(pendSave){const [pi,pb]=pendSave;pendSave=null;save(pi,pb,true)}}
+  finally{saving=false;if(b)b.disabled=false;if(pendSend){const [pi,pb]=pendSend;pendSend=null;pendSave=null;save(pi,pb,false)}else if(pendSave){const [pi,pb]=pendSave;pendSave=null;save(pi,pb,true)}}
 }
 
 /* ======================= owner dashboard (Arabic) ======================= */
