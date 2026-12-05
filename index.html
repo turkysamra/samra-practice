@@ -399,6 +399,9 @@ html.pvon body{padding-bottom:80px}
 .ndx{flex:1;min-width:0}.ndt{font-weight:600;font-size:14.5px;line-height:1.35}.ndm{font-size:12px;color:var(--mut);margin-top:1px}.ndm .link{font-size:12px;padding:0}
 .ndok{flex:none;padding:6px 12px;min-height:36px}.needc .mh{margin-bottom:4px}.ndmore summary{cursor:pointer;font-weight:600;color:var(--gold,#8a6a2f);padding:8px 0 2px}
 /*../patch64.css*/.wkd{display:block;font-size:10px;font-weight:500;opacity:.75}.wl{background:#e9f5ec!important;color:#1f5e2b!important;font-size:11px}
+/*../patch65.css*/.row.rvdone>summary{background:var(--okbg,#e9f5ec)}
+.row.rvdone{border-color:#9fd1ab!important}
+.pill.jd{margin-inline-start:6px;font-size:11px;vertical-align:middle}
 .copy{direction:ltr;user-select:all;color:var(--fg)}
 .pin{max-width:340px;margin:12dvh auto 0;text-align:center}
 .pin input{text-align:center;font-size:26px;letter-spacing:10px;direction:ltr}
@@ -418,7 +421,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v81</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v82</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1528,15 +1531,18 @@ async function reviewClick(ev){
   const note=act==='sendf'?box.querySelector('.rvf textarea').value.trim():'';
   if(act==='sendf'&&!note){toast('اكتب سبب طلب الإعادة');return}
   b.disabled=true;
+  {const sc=box.closest('.rvsec');rvStick[boardDate+'|'+s]={c:sc&&sc.classList.contains('rv-esc')?'esc':'need',t:Date.now()}}
   try{await revW(u,{[rkey(boardDate,s)]:{status:act==='approve'?(half?'approved1':'approved'):'followup',note:note.slice(0,300),ts:Date.now(),by:uid}});toast(act==='approve'?(half?'تم اعتمادك ✓ — راحت لبسام':'تم الاعتماد ✓'):'انرسل طلب الإعادة للموظف');
+  if(act==='approve'){const cl=()=>{const d=document.querySelector(`#dbody details[data-k="s_${CSS.escape(s)}"]`);if(d&&d.querySelectorAll('[data-act=approve]:not([disabled])').length===0)d.open=false};cl();setTimeout(cl,400)}
   if(half&&window.__push){const bu=Object.keys(mgrMap).find(x=>mgrMap[x]==='bassam');if(bu)window.__push.notify(bu,'📥 قائمة بانتظار اعتمادك',who(u)+': '+((byId[s]||{}).ar||s)+' — اعتمدها تركي')}
   if(act==='approve'&&!half&&window.__push){const L=(staffAll[u]&&staffAll[u].lang)||'ar',sx=byId[s],nm=sx?(L==='ar'?sx.ar:L==='en'?sx.en:((SHEETN[s]||[])[L==='hi'?1:2]||sx.en)):'';const T={ar:'✅ قائمتك اعتُمدت',en:'✅ Your checklist was approved',hi:'✅ आपकी चेकलिस्ट मंज़ूर हो गई',bn:'✅ আপনার চেকলিস্ট অনুমোদিত হয়েছে'};window.__push.notify(u,T[L]||T.ar,nm)}if(act!=='approve'&&window.__push){const L=(staffAll[u]&&staffAll[u].lang)||'ar',sx=byId[s],nm=sx?(L==='ar'?sx.ar:L==='en'?sx.en:((SHEETN[s]||[])[L==='hi'?1:2]||sx.en)):'';const T={ar:'⚠ قائمتك رجعت للمتابعة',en:'⚠ Your checklist needs a fix',hi:'⚠ आपकी चेकलिस्ट वापस आई है',bn:'⚠ আপনার চেকলিস্ট ফেরত এসেছে'};window.__push.notify(u,T[L]||T.ar,nm+(note?' — '+note:''))}}
   catch(e){b.disabled=false;toast('ما انحفظ — جرب مرة ثانية')}
 }
-let rvSh='all';
-function keepOpen(fn){const open=[...document.querySelectorAll('#dbody details[open]')].map(d=>d.dataset.k);const typing=[...document.querySelectorAll('#dbody .rvf:not([hidden])')].map(f=>[f.closest('.rvbox').dataset.u+'|'+f.closest('.rvbox').dataset.s,f.querySelector('textarea').value]);
+let rvSh='all',rvStick={};
+function keepOpen(fn){const anc=(()=>{for(const d of document.querySelectorAll('#dbody details[data-k]')){const r=d.getBoundingClientRect();if(r.bottom>70)return [d.dataset.k,r.top]}return null})();const open=[...document.querySelectorAll('#dbody details[open]')].map(d=>d.dataset.k);const typing=[...document.querySelectorAll('#dbody .rvf:not([hidden])')].map(f=>[f.closest('.rvbox').dataset.u+'|'+f.closest('.rvbox').dataset.s,f.querySelector('textarea').value]);
   fn();open.forEach(k=>{const d=document.querySelector(`#dbody details[data-k="${CSS.escape(k)}"]`);if(d)d.open=true});
-  typing.forEach(([k,v])=>{const [u,s]=k.split('|');const bx=document.querySelector(`#dbody .rvbox[data-u="${CSS.escape(u)}"][data-s="${CSS.escape(s)}"]`);if(bx){const f=bx.querySelector('.rvf');f.hidden=false;f.querySelector('textarea').value=v}})}
+  typing.forEach(([k,v])=>{const [u,s]=k.split('|');const bx=document.querySelector(`#dbody .rvbox[data-u="${CSS.escape(u)}"][data-s="${CSS.escape(s)}"]`);if(bx){const f=bx.querySelector('.rvf');f.hidden=false;f.querySelector('textarea').value=v}});
+  if(anc){const d=document.querySelector(`#dbody details[data-k="${CSS.escape(anc[0])}"]`);if(d){const dy=d.getBoundingClientRect().top-anc[1];if(Math.abs(dy)>1)window.scrollBy(0,dy)}}}
 const LANGTAG={ar:'عربي',en:'English',hi:'هندي',bn:'بنقالي'};
 function renderDash(){
   const body=$('#dbody');if(!body||!dashLoaded)return;
@@ -1573,8 +1579,9 @@ function renderDash(){
         const unc=(Array.isArray(e.lab)?e.lab.map((x,i)=>i).filter(i=>e.lab[i]!=='#'):visIdx(s,e.shift)).filter(i=>!(e.checks||{})[i]&&XS[i]==null).map(L);
         const lm=lateMin(e,boardDate);
         return `<div class="entry"><div class="who">${esc(who(e.by))}${sh} · أُرسلت ${hm(e.firstTs||e.ts)} · ${e.done}/${e.total} ${lm?`<span class="pill p-bad">⏰ متأخر ${fmtLate(lm)}</span>`:lm===0?'<span class="pill p-ok">في الوقت</span>':''}</div>${unc.length?'<div class="x">غير مكتمل ('+unc.length+'):<br>• '+unc.slice(0,40).map(esc).join('<br>• ')+'</div>':xl.length?'':'<div style="color:var(--ok)">كل البنود مكتملة ✓</div>'}${xl.length?'<div class="xlist">✗ ما انعمل ('+xl.length+'):<br>• '+xl.join('<br>• ')+'</div>':''}${vals.length?'<div>'+vals.join('<br>')+'</div>':''}${e.notes?'<div style="color:var(--fg)">📝 '+trS(e.notes)+'</div>':''}<details class="fulld"><summary>📋 كل البنود بالتفصيل</summary><div class="ddw">${entryDetail(s,e)}</div></details>${reviewBox(e)}</div>`}).join('');
-      const lateAny=es.some(e=>lateMin(e,boardDate)),cat=es.some(e=>e.esc&&!e.esc.res)?'esc':sts.some(x=>x==='pending'||x==='resubmitted')?'need':miss_.some(started_)?'miss':agg==='followup'?'fu':'done';
-      return {cat,late:lateAny,h:`<details class="row" data-k="s_${s.id}"><summary><div class="t"><b>${esc(s.ar)}</b><small>${es.map(e=>esc(first(who(e.by)))).join('، ')} · آخر تحديث ${hm(last)}${(()=>{const nm=p=>esc(first(p.name))+' ('+esc((SHIFTS[shiftFor(boardDate,p.key,p.s)]||SHIFTS.am).short)+')',ms=miss_.filter(started_),ml=miss_.filter(p=>!started_(p));return (ms.length?' · <span class="dlx '+(ms.some(p=>timed(s.id)&&Date.now()>dueTs(boardDate,shiftFor(boardDate,p.key,p.s),s.id,tmFor(boardDate,p.key)))?'bad':'')+'">ما أرسل: '+ms.map(nm).join('، ')+'</span>':'')+(ml.length?' · <span class="dlx">🕒 لاحقاً: '+ml.map(nm).join('، ')+'</span>':'')})()}</small></div><div class="pills"><span class="pill ${done===tot?'p-ok':'p-warn'}">${done}/${tot}</span>${es.some(e=>lateMin(e,boardDate))?'<span class="pill p-bad">⏰ متأخر</span>':''}<span class="pill ${RS[agg][0]}">${RS[agg][1]}</span></div></summary><div class="det">${per}</div></details>`}}).filter(Boolean);
+      const lateAny=es.some(e=>lateMin(e,boardDate));let cat=es.some(e=>e.esc&&!e.esc.res)?'esc':sts.some(x=>x==='pending'||x==='resubmitted')?'need':miss_.some(started_)?'miss':agg==='followup'?'fu':'done';
+      const stk=rvStick[boardDate+'|'+s.id];let jd='';if(stk&&Date.now()-stk.t<20*60e3&&(cat==='done'||cat==='fu'||cat==='miss')){jd=agg==='followup'?'<span class="pill p-bad jd">↻ رجعتها</span>':agg==='approved'?'<span class="pill p-ok jd">✓ اعتمدتها</span>':'<span class="pill p-ok jd">✓ تم</span>';cat=stk.c}
+      return {cat,late:lateAny,h:`<details class="row${jd?' rvdone':''}" data-k="s_${s.id}"><summary><div class="t"><b>${esc(s.ar)}</b>${jd}<small>${es.map(e=>esc(first(who(e.by)))).join('، ')} · آخر تحديث ${hm(last)}${(()=>{const nm=p=>esc(first(p.name))+' ('+esc((SHIFTS[shiftFor(boardDate,p.key,p.s)]||SHIFTS.am).short)+')',ms=miss_.filter(started_),ml=miss_.filter(p=>!started_(p));return (ms.length?' · <span class="dlx '+(ms.some(p=>timed(s.id)&&Date.now()>dueTs(boardDate,shiftFor(boardDate,p.key,p.s),s.id,tmFor(boardDate,p.key)))?'bad':'')+'">ما أرسل: '+ms.map(nm).join('، ')+'</span>':'')+(ml.length?' · <span class="dlx">🕒 لاحقاً: '+ml.map(nm).join('، ')+'</span>':'')})()}</small></div><div class="pills"><span class="pill ${done===tot?'p-ok':'p-warn'}">${done}/${tot}</span>${es.some(e=>lateMin(e,boardDate))?'<span class="pill p-bad">⏰ متأخر</span>':''}<span class="pill ${RS[agg][0]}">${RS[agg][1]}</span></div></summary><div class="det">${per}</div></details>`}}).filter(Boolean);
     const sec=(cat,title,cls)=>{const L=items.filter(x=>x.cat===cat).sort((a,b)=>(b.late?1:0)-(a.late?1:0));if(!L.length)return '';return `<div class="rvsec ${cls}"><div class="rvh">${title}<span>${L.length}</span></div>${L.map(x=>x.h).join('')}</div>`};
     const doneL=items.filter(x=>x.cat==='done');
     body.innerHTML=(eom&&isToday?`<button class="award awbtn" data-gomonth="1">🏆 <div><small>نهاية الشهر</small><b>شوف موظف الشهر وأعلنه للموظفين</b></div><span>←</span></button>`:'')
