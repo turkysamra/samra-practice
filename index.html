@@ -421,7 +421,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v82</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v83</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1525,7 +1525,7 @@ async function reviewClick(ev){
   if(act==='follow'){const f=box.querySelector('.rvf');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('textarea').focus();return}
   if(act==='ask'){const f=box.querySelector('.rvq');f.hidden=!f.hidden;if(!f.hidden){const t=f.querySelector('textarea');t.focus();t.setSelectionRange(t.value.length,t.value.length)}return}
   if(act==='sendq'){const q=box.querySelector('.rvq textarea').value.trim().slice(0,300);if(!q){toast('اكتب السؤال');return}b.disabled=true;
-    try{await revW(u,{['q_'+boardDate+'_'+s]:{q,ts:Date.now(),by:uid}});toast('انرسل السؤال ✓');
+    try{await revW(u,{['q_'+boardDate+'_'+s]:{q,ts:Date.now(),by:uid}});toast('انرسل السؤال ✓');rvDoneUI(u,s,true);
       if(window.__push){const L=(staffAll[u]&&staffAll[u].lang)||'ar',sx=byId[s],nm=sx?(L==='ar'?sx.ar:L==='en'?sx.en:((SHEETN[s]||[])[L==='hi'?1:2]||sx.en)):'';const T={ar:'💬 سؤال من المدير',en:'💬 Question from the manager',hi:'💬 मैनेजर का सवाल',bn:'💬 ম্যানেজারের প্রশ্ন'};window.__push.notify(u,T[L]||T.ar,nm+': '+q)}}
     catch(x){b.disabled=false;toast('ما انرسل — جرب مرة ثانية')}return}
   const note=act==='sendf'?box.querySelector('.rvf textarea').value.trim():'';
@@ -1533,12 +1533,13 @@ async function reviewClick(ev){
   b.disabled=true;
   {const sc=box.closest('.rvsec');rvStick[boardDate+'|'+s]={c:sc&&sc.classList.contains('rv-esc')?'esc':'need',t:Date.now()}}
   try{await revW(u,{[rkey(boardDate,s)]:{status:act==='approve'?(half?'approved1':'approved'):'followup',note:note.slice(0,300),ts:Date.now(),by:uid}});toast(act==='approve'?(half?'تم اعتمادك ✓ — راحت لبسام':'تم الاعتماد ✓'):'انرسل طلب الإعادة للموظف');
-  if(act==='approve'){const cl=()=>{const d=document.querySelector(`#dbody details[data-k="s_${CSS.escape(s)}"]`);if(d&&d.querySelectorAll('[data-act=approve]:not([disabled])').length===0)d.open=false};cl();setTimeout(cl,400)}
+  rvDoneUI(u,s,act==='sendf');
   if(half&&window.__push){const bu=Object.keys(mgrMap).find(x=>mgrMap[x]==='bassam');if(bu)window.__push.notify(bu,'📥 قائمة بانتظار اعتمادك',who(u)+': '+((byId[s]||{}).ar||s)+' — اعتمدها تركي')}
   if(act==='approve'&&!half&&window.__push){const L=(staffAll[u]&&staffAll[u].lang)||'ar',sx=byId[s],nm=sx?(L==='ar'?sx.ar:L==='en'?sx.en:((SHEETN[s]||[])[L==='hi'?1:2]||sx.en)):'';const T={ar:'✅ قائمتك اعتُمدت',en:'✅ Your checklist was approved',hi:'✅ आपकी चेकलिस्ट मंज़ूर हो गई',bn:'✅ আপনার চেকলিস্ট অনুমোদিত হয়েছে'};window.__push.notify(u,T[L]||T.ar,nm)}if(act!=='approve'&&window.__push){const L=(staffAll[u]&&staffAll[u].lang)||'ar',sx=byId[s],nm=sx?(L==='ar'?sx.ar:L==='en'?sx.en:((SHEETN[s]||[])[L==='hi'?1:2]||sx.en)):'';const T={ar:'⚠ قائمتك رجعت للمتابعة',en:'⚠ Your checklist needs a fix',hi:'⚠ आपकी चेकलिस्ट वापस आई है',bn:'⚠ আপনার চেকলিস্ট ফেরত এসেছে'};window.__push.notify(u,T[L]||T.ar,nm+(note?' — '+note:''))}}
   catch(e){b.disabled=false;toast('ما انحفظ — جرب مرة ثانية')}
 }
 let rvSh='all',rvStick={};
+function rvDoneUI(u,s,fold){const run=()=>{const bx=document.querySelector(`#dbody .rvbox[data-u="${CSS.escape(u)}"][data-s="${CSS.escape(s)}"]`);if(bx)bx.querySelectorAll('.rvf,.rvq').forEach(f=>{f.hidden=true;const t=f.querySelector('textarea');if(t)t.value=''});const d=document.querySelector(`#dbody details[data-k="s_${CSS.escape(s)}"]`);if(d&&(fold||d.querySelectorAll('[data-act=approve]:not([disabled])').length===0))d.open=false};run();setTimeout(run,400);setTimeout(run,1200)}
 function keepOpen(fn){const anc=(()=>{for(const d of document.querySelectorAll('#dbody details[data-k]')){const r=d.getBoundingClientRect();if(r.bottom>70)return [d.dataset.k,r.top]}return null})();const open=[...document.querySelectorAll('#dbody details[open]')].map(d=>d.dataset.k);const typing=[...document.querySelectorAll('#dbody .rvf:not([hidden])')].map(f=>[f.closest('.rvbox').dataset.u+'|'+f.closest('.rvbox').dataset.s,f.querySelector('textarea').value]);
   fn();open.forEach(k=>{const d=document.querySelector(`#dbody details[data-k="${CSS.escape(k)}"]`);if(d)d.open=true});
   typing.forEach(([k,v])=>{const [u,s]=k.split('|');const bx=document.querySelector(`#dbody .rvbox[data-u="${CSS.escape(u)}"][data-s="${CSS.escape(s)}"]`);if(bx){const f=bx.querySelector('.rvf');f.hidden=false;f.querySelector('textarea').value=v}});
