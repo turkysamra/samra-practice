@@ -14,6 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>html{color-scheme:light}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}.authc{max-width:380px;margin:10vh auto 0}
 .cashbig{font-size:16px}.cashbig b{font-size:24px}.cashbig small{opacity:.7;font-size:11px}
+
+.clpdfov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}.clpdfov .card{max-width:340px;width:100%;text-align:center}
 </style>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
@@ -423,7 +425,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v86</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v87</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -2074,7 +2076,49 @@ async function clPrintDay(V){let A=null,P=null;toast('جاري تجهيز الو
   if(!P&&V.sh==='pm')P=V;if(!A&&!P){toast('ما فيه إقفال محفوظ لهذا اليوم · No saved closing for this day');return}
   let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.innerHTML=clSheetDay(A,P);
-  const ims=[...pa.querySelectorAll('img')];await Promise.all(ims.map(i=>(i.complete&&i.naturalWidth)?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));await Promise.all(ims.map(i=>i.decode?i.decode().catch(()=>{}):0));setTimeout(()=>window.print(),400)}
+  const ims=[...pa.querySelectorAll('img')];await Promise.all(ims.map(i=>(i.complete&&i.naturalWidth)?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));await Promise.all(ims.map(i=>i.decode?i.decode().catch(()=>{}):0));if(clStandalone()){clPdf(pa,V.date);return}setTimeout(()=>window.print(),400)}
+/* home-screen app (iPhone): the print dialog doesn't open there, so build a PDF and hand it to the share sheet (Print / Save / WhatsApp) */
+const clStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+const clLoad=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+/* paint the sheet onto a canvas ourselves (the browser shapes Arabic in fillText), then wrap the JPEG in a one-page PDF */
+function clPaint(root,sc){const R0=root.getBoundingClientRect(),W=Math.ceil(R0.width),H=Math.ceil(root.scrollHeight),cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;
+  const g=cv.getContext('2d');g.scale(sc,sc);g.fillStyle='#fff';g.fillRect(0,0,W,H);const X=r=>r.left-R0.left,Y=r=>r.top-R0.top;
+  root.querySelectorAll('*').forEach(el=>{const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;const r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+    const bg=cs.backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'&&el!==root){g.fillStyle=bg;g.fillRect(X(r),Y(r),r.width,r.height)}
+    [['Top',0],['Right',1],['Bottom',2],['Left',3]].forEach(([sd,k])=>{const w=parseFloat(cs['border'+sd+'Width']);if(!w||cs['border'+sd+'Style']==='none')return;g.fillStyle=cs['border'+sd+'Color'];
+      if(k===0)g.fillRect(X(r),Y(r),r.width,w);if(k===2)g.fillRect(X(r),Y(r)+r.height-w,r.width,w);if(k===1)g.fillRect(X(r)+r.width-w,Y(r),w,r.height);if(k===3)g.fillRect(X(r),Y(r),w,r.height)});
+    if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){try{const ow=el.naturalWidth,oh=el.naturalHeight,k=Math.min(r.width/ow,r.height/oh),dw=ow*k,dh=oh*k;g.drawImage(el,X(r)+(r.width-dw)/2,Y(r)+(r.height-dh)/2,dw,dh)}catch(e){}}});
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){const t=n.nodeValue;if(!t.trim())continue;const el=n.parentElement,cs=getComputedStyle(el);if(cs.display==='none')continue;
+    const rg=document.createRange();rg.selectNodeContents(n);const rects=[...rg.getClientRects()].filter(q=>q.width>0);if(!rects.length)continue;
+    g.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;g.fillStyle=cs.color;g.textBaseline='middle';
+    const rtl=/[؀-ۿ]/.test(t)&&cs.direction!=='ltr'||cs.direction==='rtl'&&/[؀-ۿ]/.test(t);g.direction=rtl?'rtl':'ltr';g.textAlign=rtl?'right':'left';
+    let lines=[t.replace(/\s+/g,' ').trim()];if(rects.length>1){const ws=lines[0].split(' ');lines=[];let cur='',li=0;for(const w of ws){const tr=cur?cur+' '+w:w;if(g.measureText(tr).width>rects[Math.min(li,rects.length-1)].width+2&&cur){lines.push(cur);cur=w;li++}else cur=tr}if(cur)lines.push(cur)}
+    lines.forEach((ln,k)=>{const q=rects[Math.min(k,rects.length-1)];g.fillText(ln,rtl?X(q)+q.width:X(q),Y(q)+q.height/2)})}
+  return cv}
+function clPdfBytes(jpg,wpx,hpx){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const PW=595.28,PH=841.89,M=34,w=PW-2*M,h=Math.min(PH-2*M,hpx*w/wpx);const obj=(i,body,stream)=>{offs[i]=len;push(i+' 0 obj\n'+body);if(stream){push('\nstream\n');push(stream);push('\nendstream')}push('\nendobj\n')};
+  push('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+  obj(4,`<</Type/XObject/Subtype/Image/Width ${wpx}/Height ${hpx}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);
+  const cs=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${M} ${(PH-M-h).toFixed(2)} cm /Im0 Do Q`;obj(5,`<</Length ${cs.length}>>`,enc.encode(cs));
+  const x=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(offs[i]).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+  const out=new Uint8Array(len);let o=0;parts.forEach(b=>{out.set(b,o);o+=b.length});return out}
+async function clPdf(pa,date){toast('جاري تجهيز ملف الطباعة… · Preparing PDF');let box=null;
+  try{box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:718px;background:#fff;color:#000;direction:rtl';box.innerHTML=pa.innerHTML;document.body.appendChild(box);
+    await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    /* the sheet's look lives in @media print rules: copy them in for the moment we paint */
+    let css='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.media&&/print/.test(r.media.mediaText))for(const q of r.cssRules){const t=q.cssText;if(/^@page|:not\(#printArea\)/.test(t))continue;css+=t+'\n'}}}
+    const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);await new Promise(r=>requestAnimationFrame(()=>r()));
+    const sec=box.querySelector('.pf')||box,cv=clPaint(sec,3);st.remove()
+    const _u=0,b64=cv.toDataURL('image/jpeg',0.9).split(',')[1],bin=atob(b64),jpg=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)jpg[k]=bin.charCodeAt(k);
+    const blob=new Blob([clPdfBytes(jpg,cv.width,cv.height)],{type:'application/pdf'}),name='closing-'+date+'.pdf',file=new File([blob],name,{type:'application/pdf'});window.__clpdf=blob;
+    /* sharing needs a fresh tap, so show a button once the file is ready */
+    const ov=document.createElement('div');ov.className='clpdfov';ov.innerHTML='<div class="card stack"><b>✅ ورقة الإقفال جاهزة · Closing sheet ready</b><button class="btn pri" data-go>🖨️ طباعة / مشاركة · Print / Share</button><button class="btn" data-x>إغلاق · Close</button><p class="sub" style="margin:0">من القائمة اختر «طباعة» · Choose “Print”</p></div>';document.body.appendChild(ov);
+    ov.onclick=async e=>{if(e.target.closest('[data-x]')||e.target===ov){ov.remove();return}if(!e.target.closest('[data-go]'))return;
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'إقفال '+date})}catch(x){}}
+      else{const u=URL.createObjectURL(blob);window.open(u,'_blank')||(location.href=u)}}}
+  catch(e){toast('ما قدرت أجهز الملف — جرب مرة ثانية · Could not build the PDF')}
+  finally{if(box)box.remove()}}
 /* ======================= weekly schedule (everyone) ======================= */
 function openWeek(){closeDash();if(lang==='ar'||isAdmin)dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();
   const ar=lang==='ar'||isAdmin,DN=ar?DOW:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],tdow=dowOf(today());
