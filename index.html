@@ -423,7 +423,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v84</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v85</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1964,6 +1964,7 @@ async function openClose(D,S){closeDash();dashDir();$('#emp').hidden=true;const 
   if(view!=='closing')return;
   const whoHas=r=>{const p=roster.find(p=>{const a=planFor(date,p.id);return a&&!a.off&&(a.sh||'am')===sh&&(a.st||[]).includes(r)});return p?p.id:''};
   clD=C?{...C,v:{...(C.v||{})},den:{...(C.den||{})},dsc:{...(C.dsc||{})}}:{date,sh,cashier:isCloser()&&!myMgr()?staff.rid:whoHas(sh==='am'?'cashier_am':'cashier'),supervisor:whoHas('supervisor'),v:{},den:{},dsc:{},coins:'',float:'',reason:'',notes:'',sig:''};
+  if(!C){try{const dr=JSON.parse(localStorage.getItem('samraa_cl_'+date+'_'+sh)||'null');if(dr){clD.v={...dr.v};clD.dsc={...dr.dsc};['cashier','supervisor','notes'].forEach(k=>{if(dr[k])clD[k]=dr[k]})}}catch(e){}}
   clD.date=date;clD.sh=sh;clD.saved=!!C;clD.edit=!C;clD.list=list;clD.baseFloat=(cfg&&cfg.float)||CL_FIXED;drawClose()}
 function clDayCard(V){const L=(V.list||[]).filter(x=>x.date===V.date);if(!L.length)return '';const g=s=>L.find(x=>x.sh===s),A=g('am'),P=g('pm'),n=x=>x?clCalc(x).total/CL_VAT:0;
   return `<div class="card stack clday"><h3 class="clh">📊 بيع اليوم بدون ضريبة <small class="cle">Day sales excl. VAT</small></h3><div class="clmatch"><div><small>☀️ الصباح · AM</small><b>${A?c2(n(A)):'—'}</b></div><div><small>🌙 المساء · PM</small><b>${P?c2(n(P)):'—'}</b></div><div class="cl-ok"><small>اليوم · Day</small><b>${c2(n(A)+n(P))}</b></div></div><p class="sub" style="margin:0">بدون ضريبة القيمة المضافة 15% · Excluding 15% VAT</p></div>`}
@@ -2007,7 +2008,7 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
   const upd=()=>{const R=clCalc(V),T=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};
     T('cl_total',c2(R.total));T('cl_net',c2(R.total/CL_VAT));T('cl_disc',c2(R.disc));T('cl_dep',V.v.ftotal?c2(R.cash):'—');
     const ce=$('#cl_cash');if(ce){ce.textContent=V.v.ftotal?c2(R.cash):'—';ce.className=R.cash<0?'neg':''}const sp=$('#cl_split');if(sp)sp.textContent=`(شبكات وحوالات ${c2(R.nonCash-R.apps)} · تطبيقات ${c2(R.apps)} · كاش ${c2(R.cash)})`};
-  d.oninput=e=>{const t=e.target;let k=null;if(t.dataset.den){V.den[t.dataset.den]=t.value}else if(t.dataset.cld){k=t.dataset.cld;V.dsc[k]=t.value}else if(t.dataset.cl){k=t.dataset.cl;if(['coins','float','cashier','supervisor','reason','notes'].includes(k))V[k]=t.value;else V.v[k]=t.value}else return;
+  d.oninput=e=>{const t=e.target;let k=null;if(t.dataset.den){V.den[t.dataset.den]=t.value}else if(t.dataset.cld){k=t.dataset.cld;V.dsc[k]=t.value}else if(t.dataset.cl){k=t.dataset.cl;if(['coins','float','cashier','supervisor','reason','notes'].includes(k))V[k]=t.value;else V.v[k]=t.value}else return;if(!V.saved)try{localStorage.setItem('samraa_cl_'+V.date+'_'+V.sh,JSON.stringify({v:V.v,dsc:V.dsc,cashier:V.cashier,supervisor:V.supervisor,notes:V.notes}))}catch(x){}
     if(k){const q=d.querySelector(`[data-eq="${k}"]`);if(q)q.textContent=clIsEx(t.value)?'= '+c2(clEx(t.value)):''}upd()};
   d.onchange=e=>{if(e.target.id==='cl_date'&&e.target.value)openClose(e.target.value>today()?today():e.target.value,V.sh);const k=e.target.dataset.cl;if(k==='cashier'||k==='supervisor')V[k]=e.target.value};
   d.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
@@ -2019,7 +2020,7 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
       if(!clEx(V.v.ftotal)){er.textContent='اكتب إجمالي فودكس · Enter the Foodics total';return}if(R.cash<0){er.textContent='الكاش طلع بالسالب — راجع الأرقام · Cash is negative, check the numbers';return}
       if(!V.sig){er.textContent='الكاشير لازم يوقّع · The cashier must sign';return}
       b.disabled=true;const doc={date:V.date,sh:V.sh,cashier:V.cashier,supervisor:V.supervisor||'',v:V.v,den:V.den,dsc:V.dsc,coins:V.coins,float:V.float,reason:String(V.reason||'').trim(),notes:String(V.notes||'').trim(),sig:V.sig,calc:R,by:uid,ts:Date.now(),...(V.saved?{edited:Date.now()}:{})};
-      try{await db.doc('closing/'+V.date+'_'+V.sh).set(doc);toast('انحفظ الإقفال ✓ Saved');try{window.__push&&window.__push.closed&&window.__push.closed(V.date,V.sh,!!V.saved)}catch(x){}openClose(V.date,V.sh)}catch(x){b.disabled=false;er.textContent='ما انحفظ — جرب مرة ثانية · Not saved, try again'}}}}
+      try{await db.doc('closing/'+V.date+'_'+V.sh).set(doc);toast('انحفظ الإقفال ✓ Saved');try{localStorage.removeItem('samraa_cl_'+V.date+'_'+V.sh)}catch(x){}try{window.__push&&window.__push.closed&&window.__push.closed(V.date,V.sh,!!V.saved)}catch(x){}openClose(V.date,V.sh)}catch(x){b.disabled=false;er.textContent='ما انحفظ — جرب مرة ثانية · Not saved, try again'}}}}
 /* ---- printing: morning sheet + evening sheet + daily form ---- */
 function clPettyTxt(V,R){if(String(V.float||'').trim()==='')return '<small>اعدّ العهدة لحالها — لازم تكون '+c2(CL_FIXED)+'</small>';const d=R.pdiff;return Math.abs(d)<0.01?'✅ العهدة كاملة '+c2(CL_FIXED):d<0?'🔴 نقص بالعهدة <b>'+c2(-d)+'</b> ريال (لقيت '+c2(R.flt)+' من '+c2(CL_FIXED)+')':'🟡 زيادة بالعهدة <b>'+c2(d)+'</b> ريال'}
 function clSheet(V){const R=clCalc(V),[y,mo,dd]=V.date.split('-');
@@ -2072,7 +2073,7 @@ function clDaily(A,P){const RA=A?clCalc(A):null,RP=P?clCalc(P):null,D=(A||P).dat
 async function clPrintDay(V){let A=null,P=null;try{const [a,p]=await Promise.all([db.doc('closing/'+V.date+'_am').get(),db.doc('closing/'+V.date+'_pm').get()]);A=a.exists?a.data():null;P=p.exists?p.data():null}catch(e){}
   if(!P&&V.sh==='pm')P=V;if(!A&&!P){toast('ما فيه إقفال محفوظ لهذا اليوم · No saved closing for this day');return}
   let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
-  pa.innerHTML=clSheetDay(A,P);if(!A)toast('إقفال الصباح مو محفوظ · Morning closing not saved');
+  pa.innerHTML=clSheetDay(A,P);
   const ims=[...pa.querySelectorAll('img')];await Promise.all(ims.map(i=>(i.complete&&i.naturalWidth)?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));await Promise.all(ims.map(i=>i.decode?i.decode().catch(()=>{}):0));setTimeout(()=>window.print(),400)}
 /* ======================= weekly schedule (everyone) ======================= */
 function openWeek(){closeDash();if(lang==='ar'||isAdmin)dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();
