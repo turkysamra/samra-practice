@@ -413,6 +413,8 @@ html.pvon body{padding-bottom:80px}
 @keyframes fd{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rv,.body,.fade{transition:none!important;animation:none!important;opacity:1;transform:none}.hl{transform:none;filter:none}.hl.go{animation:fdin .7s ease forwards}}
 @keyframes fdin{to{opacity:1}}
+
+@media print{.pf.pday:not(.pg){height:266mm;box-sizing:border-box;display:flex;flex-direction:column;font-size:12px}.pf.pday:not(.pg)>*{flex:0 0 auto}.pf.pday:not(.pg) .pt.grow{flex:1 1 auto}.pf.pday:not(.pg) .pt td,.pf.pday:not(.pg) .pt th{padding:1.5px 8px;line-height:1.2}.pf.pday:not(.pg) .pfh img{height:44px}.pf.pday:not(.pg) .pt{margin-bottom:5px}.pf.pday:not(.pg) .psig{height:30px}.pf.pday:not(.pg) .pdisc th{font-size:12px;text-align:center}.pf.pday:not(.pg) .pnotes{min-height:30px}}
 </style>
 
 <header class="topbar" id="topbar"><button class="menub" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button><div class="tbt" id="tbTitle"></div><div class="tbs"></div></header>
@@ -425,7 +427,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v87</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v88</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -2038,15 +2040,16 @@ function clSheet(V){const R=clCalc(V),[y,mo,dd]=V.date.split('-');
    <div class="pnotes"><b>ملاحظات / Notes</b><div>${esc([V.reason?'سبب الفرق: '+V.reason:'',V.notes||''].filter(Boolean).join(' — '))}</div></div></section>`}
 /* one SHIFT CLOSING sheet for the whole day = morning + evening added together */
 function clSheetDay(A,P){const L=[A,P].filter(Boolean),RS=L.map(clCalc),F=P||A,RF=clCalc(F),[y,mo,dd]=F.date.split('-');
-  const sum=k=>{let t=0,any=false;for(const X of L){const n=clEx((X.v||{})[k]);if(n!=null){t+=n;any=true}}return any?t:''};
+  const dsum=k=>{let t=0,any=false;for(const X of L){const n=clEx((X.dsc||{})[k]);if(n!=null){t+=n;any=true}}return any?t:''};const sum=k=>{let t=0,any=false;for(const X of L){const n=clEx((X.v||{})[k]);if(n!=null){t+=n;any=true}}return any?t:''};
   const tot=RS.reduce((a,r)=>a+r.total,0),cash=RS.reduce((a,r)=>a+r.cash,0),dep=RS.reduce((a,r)=>a+r.deposit,0),d=RF.diff;
   const row=(e,a,val)=>`<tr><td class="en">${e}</td><td class="vl">${val===''||val==null?'':c2(val)}</td><td class="ar">${a}</td></tr>`;
   const who=(X,lbl)=>X?`<tr><td class="en">Supervisor (${lbl}) /</td><td class="vl">${esc(clName(X.cashier))}</td><td class="ar">مسؤول الإقفال (${lbl==='AM'?'الصباح':'المساء'}) /</td></tr><tr><td class="en">Signature /</td><td class="vl">${X.sig?`<img class="psig" src="${X.sig}">`:''}</td><td class="ar">التوقيع /</td></tr>`:'';
   return `<section class="pf pday"><div class="pfh"><div class="pbox">SHIFT CLOSING</div><img src="${document.querySelector('.logo').src}" alt=""><div class="pbox">إقفال اليومية</div></div>
    <table class="pt"><tr><td class="en">DATE</td><td class="vl">${dd} / ${mo} / ${y}</td><td class="ar">التاريخ</td></tr>
    <tr><td class="en">SHIFT TIME</td><td class="vl"><span dir="ltr">${A?'☑':'☐'} AM &nbsp;&nbsp; ${P?'☑':'☐'} PM</span><br><b>إجمالي اليوم · DAY TOTAL</b></td><td class="ar">موعد الشفت</td></tr></table>
-   <table class="pt">${CL_ROWS.filter(x=>x[3]!=='ret').map(([k,a,e])=>row(e,a,k==='cash'?cash:sum(k))).join('')}${row('RETURN','مرتجع',sum('ret'))}
+   <table class="pt grow">${CL_ROWS.filter(x=>x[3]!=='ret').map(([k,a,e])=>row(e,a,k==='cash'?cash:sum(k))).join('')}${row('RETURN','مرتجع',sum('ret'))}
    <tr class="tot"><td class="en">TOTAL</td><td class="vl">${c2(tot)}</td><td class="ar">الإجمالي</td></tr></table>
+   <table class="pt grow pdisc"><tr><th colspan="3"><span>الخصومات المسجّلة</span> &nbsp; <span dir="ltr">DISCOUNTS</span></th></tr>${CL_DISC.map(([k,a,e])=>row(e,a,dsum(k))).join('')}<tr class="tot"><td class="en">TOTAL DISCOUNTS</td><td class="vl">${c2(CL_DISC.reduce((t,[k])=>t+(dsum(k)||0),0))}</td><td class="ar">إجمالي الخصومات</td></tr></table>
    <div class="pnote">يرجى إرفاق تقارير المبيعات للتطبيقات وكذلك إيصالات الحوالات البنكية<br><span>please attach (chefs, hunger station and jahez) reports as well as bank transfers receipts</span></div>
    <table class="pt sig">${who(A,'AM')}${who(P,'PM')}</table>
    <table class="pt sig"><tr><td class="en">Manager /</td><td class="vl"></td><td class="ar">مدير الفرع /</td></tr><tr><td class="en">Signature /</td><td class="vl"></td><td class="ar">التوقيع /</td></tr></table>
