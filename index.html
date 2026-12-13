@@ -423,7 +423,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v85</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v86</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -2070,7 +2070,7 @@ function clDaily(A,P){const RA=A?clCalc(A):null,RP=P?clCalc(P):null,D=(A||P).dat
    <tr><td class="ar">مشرف الوردية (الاسم + التوقيع)<br><span>Supervisor Name &amp; Sign</span></td><td class="vl">${esc(A?clName(A.supervisor):'')}</td><td class="vl">${esc(P?clName(P.supervisor):'')}</td></tr>
    <tr><td class="ar">اعتماد المحاسب (الاسم + التوقيع + التاريخ)<br><span>Accountant Name &amp; Sign &amp; Date</span></td><td class="vl"></td><td class="vl"></td></tr></table></section>`;
   return p1+p2}
-async function clPrintDay(V){let A=null,P=null;try{const [a,p]=await Promise.all([db.doc('closing/'+V.date+'_am').get(),db.doc('closing/'+V.date+'_pm').get()]);A=a.exists?a.data():null;P=p.exists?p.data():null}catch(e){}
+async function clPrintDay(V){let A=null,P=null;toast('جاري تجهيز الورقة… · Preparing');try{const [a,p]=await Promise.race([Promise.all([db.doc('closing/'+V.date+'_am').get(),db.doc('closing/'+V.date+'_pm').get()]),new Promise((_,r)=>setTimeout(()=>r(new Error('slow')),5000))]);A=a.exists?a.data():null;P=p.exists?p.data():null}catch(e){}
   if(!P&&V.sh==='pm')P=V;if(!A&&!P){toast('ما فيه إقفال محفوظ لهذا اليوم · No saved closing for this day');return}
   let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.innerHTML=clSheetDay(A,P);
