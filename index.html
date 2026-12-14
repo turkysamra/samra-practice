@@ -427,7 +427,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v88</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v89</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -2079,8 +2079,9 @@ async function clPrintDay(V){let A=null,P=null;toast('جاري تجهيز الو
   if(!P&&V.sh==='pm')P=V;if(!A&&!P){toast('ما فيه إقفال محفوظ لهذا اليوم · No saved closing for this day');return}
   let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.innerHTML=clSheetDay(A,P);
-  const ims=[...pa.querySelectorAll('img')];await Promise.all(ims.map(i=>(i.complete&&i.naturalWidth)?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));await Promise.all(ims.map(i=>i.decode?i.decode().catch(()=>{}):0));if(clStandalone()){clPdf(pa,V.date);return}setTimeout(()=>window.print(),400)}
+  const ims=[...pa.querySelectorAll('img')];await Promise.all(ims.map(i=>(i.complete&&i.naturalWidth)?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));await Promise.all(ims.map(i=>i.decode?i.decode().catch(()=>{}):0));if(clStandalone()||clIOS()){clPdf(pa,V.date);return}setTimeout(()=>window.print(),400)}
 /* home-screen app (iPhone): the print dialog doesn't open there, so build a PDF and hand it to the share sheet (Print / Save / WhatsApp) */
+const clIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const clStandalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 const clLoad=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
 /* paint the sheet onto a canvas ourselves (the browser shapes Arabic in fillText), then wrap the JPEG in a one-page PDF */
@@ -2116,8 +2117,10 @@ async function clPdf(pa,date){toast('جاري تجهيز ملف الطباعة�
     const _u=0,b64=cv.toDataURL('image/jpeg',0.9).split(',')[1],bin=atob(b64),jpg=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)jpg[k]=bin.charCodeAt(k);
     const blob=new Blob([clPdfBytes(jpg,cv.width,cv.height)],{type:'application/pdf'}),name='closing-'+date+'.pdf',file=new File([blob],name,{type:'application/pdf'});window.__clpdf=blob;
     /* sharing needs a fresh tap, so show a button once the file is ready */
-    const ov=document.createElement('div');ov.className='clpdfov';ov.innerHTML='<div class="card stack"><b>✅ ورقة الإقفال جاهزة · Closing sheet ready</b><button class="btn pri" data-go>🖨️ طباعة / مشاركة · Print / Share</button><button class="btn" data-x>إغلاق · Close</button><p class="sub" style="margin:0">من القائمة اختر «طباعة» · Choose “Print”</p></div>';document.body.appendChild(ov);
-    ov.onclick=async e=>{if(e.target.closest('[data-x]')||e.target===ov){ov.remove();return}if(!e.target.closest('[data-go]'))return;
+    const ov=document.createElement('div');ov.className='clpdfov';ov.innerHTML='<div class="card stack"><b>✅ ورقة الإقفال جاهزة · Closing sheet ready</b><button class="btn pri" data-go>🖨️ طباعة / مشاركة · Print / Share</button><button class="btn" data-open>📄 فتح الملف · Open PDF</button><button class="btn" data-x>إغلاق · Close</button><p class="sub" style="margin:0">من القائمة اختر «طباعة» · Choose “Print”</p></div>';document.body.appendChild(ov);
+    ov.onclick=async e=>{if(e.target.closest('[data-x]')||e.target===ov){ov.remove();return}
+      if(e.target.closest('[data-open]')){const u=URL.createObjectURL(blob);const w=window.open(u,'_blank');if(!w)location.href=u;return}
+      if(!e.target.closest('[data-go]'))return;
       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'إقفال '+date})}catch(x){}}
       else{const u=URL.createObjectURL(blob);window.open(u,'_blank')||(location.href=u)}}}
   catch(e){toast('ما قدرت أجهز الملف — جرب مرة ثانية · Could not build the PDF')}
