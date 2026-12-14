@@ -427,7 +427,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v89</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v90</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -2113,8 +2113,8 @@ async function clPdf(pa,date){toast('جاري تجهيز ملف الطباعة�
     /* the sheet's look lives in @media print rules: copy them in for the moment we paint */
     let css='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.media&&/print/.test(r.media.mediaText))for(const q of r.cssRules){const t=q.cssText;if(/^@page|:not\(#printArea\)/.test(t))continue;css+=t+'\n'}}}
     const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);await new Promise(r=>requestAnimationFrame(()=>r()));
-    const sec=box.querySelector('.pf')||box,cv=clPaint(sec,3);st.remove()
-    const _u=0,b64=cv.toDataURL('image/jpeg',0.9).split(',')[1],bin=atob(b64),jpg=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)jpg[k]=bin.charCodeAt(k);
+    const sec=box.querySelector('.pf')||box,cv=clPaint(sec,2);st.remove()
+    const _u=0,b64=cv.toDataURL('image/jpeg',0.72).split(',')[1],bin=atob(b64),jpg=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)jpg[k]=bin.charCodeAt(k);
     const blob=new Blob([clPdfBytes(jpg,cv.width,cv.height)],{type:'application/pdf'}),name='closing-'+date+'.pdf',file=new File([blob],name,{type:'application/pdf'});window.__clpdf=blob;
     /* sharing needs a fresh tap, so show a button once the file is ready */
     const ov=document.createElement('div');ov.className='clpdfov';ov.innerHTML='<div class="card stack"><b>✅ ورقة الإقفال جاهزة · Closing sheet ready</b><button class="btn pri" data-go>🖨️ طباعة / مشاركة · Print / Share</button><button class="btn" data-open>📄 فتح الملف · Open PDF</button><button class="btn" data-x>إغلاق · Close</button><p class="sub" style="margin:0">من القائمة اختر «طباعة» · Choose “Print”</p></div>';document.body.appendChild(ov);
