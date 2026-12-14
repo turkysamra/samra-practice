@@ -430,7 +430,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v91</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v92</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1955,26 +1955,28 @@ const clIsEx=s=>/[+\-*×x]/.test(String(s||'').replace(/^-/,''));
 function clCalc(V){V=V||{};const vv=V.v||{},f=k=>clEx(vv[k])||0;const counted=CL_DEN.reduce((a,d)=>a+d*(num((V.den||{})[d])||0),0)+(clEx(V.coins)||0);
   /* cash = Foodics total − every non-cash payment (Bonat is a discount) */
   /* returns are for the record only — they never change the cash figure */
-  const nonCash=CL_ROWS.filter(x=>x[0]!=='cash'&&x[3]!=='ret'&&x[3]!=='disc').reduce((a,x)=>a+f(x[0]),0),apps=CL_ROWS.filter(x=>x[3]==='app').reduce((a,x)=>a+f(x[0]),0);
+  const amv=V.sh==='pm'&&V.amv?(clEx(V.amv.inmaa)||0)+(clEx(V.amv.rajhi)||0):0;
+  const nonCash=amv+CL_ROWS.filter(x=>x[0]!=='cash'&&x[3]!=='ret'&&x[3]!=='disc').reduce((a,x)=>a+f(x[0]),0),apps=CL_ROWS.filter(x=>x[3]==='app').reduce((a,x)=>a+f(x[0]),0);
   const total=clEx(vv.ftotal)||0,cash=Math.round((total-nonCash)*100)/100,pay=nonCash-apps+cash;
   /* the whole drawer is counted once; Foodics cash goes to finance; what stays must be the 1000 petty cash */
   const expected=CL_FIXED+cash,diff=Math.round((counted-expected)*100)/100;
   const deposit=Math.max(0,Math.min(cash,counted)),pret=Math.round((counted-deposit)*100)/100,flt=pret;
   const disc=CL_DISC.reduce((a,[k])=>a+(clEx((V.dsc||{})[k])||0),0);
   const pdiff=diff;
-  return {counted,pay,apps,total,cash,nonCash,flt,pdiff,expected,diff,deposit,pret,disc,visa:f('inmaa')+f('rajhi')}}
+  return {counted,pay,apps,total,cash,nonCash,flt,pdiff,expected,diff,deposit,pret,disc,visa:f('inmaa')+f('rajhi')+amv,amv}}
 const clName=id=>((roster.find(p=>p.id===id)||{}).ar)||'';
 async function openClose(D,S){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();d.innerHTML='<div class="msg">جاري التحميل…</div>';
   const nwm=nowWorkMin(),date=D||today(),sh=S||(nwm<17*60?'am':'pm');let C=null,cfg=null,list=[];
   try{const [a,b]=await Promise.all([db.doc('closing/'+date+'_'+sh).get(),db.doc('closing/config').get()]);C=a.exists?a.data():null;cfg=b.exists?b.data():null}catch(e){}
   try{const ds=[0,-1,-2,-3,-4,-5,-6].map(n=>addDays(today(),n));const got=await Promise.all(ds.flatMap(x=>['am','pm'].map(s=>db.doc('closing/'+x+'_'+s).get().then(r=>r.exists?r.data():null).catch(()=>null))));list=got.filter(Boolean)}catch(e){}
+  let AMd=null;if(sh==='pm'){try{const r=await db.doc('closing/'+date+'_am').get();AMd=r.exists?r.data():null}catch(e){}}
   if(view!=='closing')return;
   const whoHas=r=>{const p=roster.find(p=>{const a=planFor(date,p.id);return a&&!a.off&&(a.sh||'am')===sh&&(a.st||[]).includes(r)});return p?p.id:''};
   clD=C?{...C,v:{...(C.v||{})},den:{...(C.den||{})},dsc:{...(C.dsc||{})}}:{date,sh,cashier:isCloser()&&!myMgr()?staff.rid:whoHas(sh==='am'?'cashier_am':'cashier'),supervisor:whoHas('supervisor'),v:{},den:{},dsc:{},coins:'',float:'',reason:'',notes:'',sig:''};
   if(!C){try{const dr=JSON.parse(localStorage.getItem('samraa_cl_'+date+'_'+sh)||'null');if(dr){clD.v={...dr.v};clD.dsc={...dr.dsc};['cashier','supervisor','notes'].forEach(k=>{if(dr[k])clD[k]=dr[k]})}}catch(e){}}
-  clD.date=date;clD.sh=sh;clD.saved=!!C;clD.edit=!C;clD.list=list;clD.baseFloat=(cfg&&cfg.float)||CL_FIXED;drawClose()}
-function clDayCard(V){const L=(V.list||[]).filter(x=>x.date===V.date);if(!L.length)return '';const g=s=>L.find(x=>x.sh===s),A=g('am'),P=g('pm'),n=x=>x?clCalc(x).total/CL_VAT:0;
-  return `<div class="card stack clday"><h3 class="clh">📊 بيع اليوم بدون ضريبة <small class="cle">Day sales excl. VAT</small></h3><div class="clmatch"><div><small>☀️ الصباح · AM</small><b>${A?c2(n(A)):'—'}</b></div><div><small>🌙 المساء · PM</small><b>${P?c2(n(P)):'—'}</b></div><div class="cl-ok"><small>اليوم · Day</small><b>${c2(n(A)+n(P))}</b></div></div><p class="sub" style="margin:0">بدون ضريبة القيمة المضافة 15% · Excluding 15% VAT</p></div>`}
+  clD.date=date;clD.sh=sh;clD.saved=!!C;if(sh==='pm')clD.amv=AMd?{inmaa:(AMd.v||{}).inmaa||'',rajhi:(AMd.v||{}).rajhi||''}:null;clD.edit=!C;clD.list=list;clD.baseFloat=(cfg&&cfg.float)||CL_FIXED;drawClose()}
+function clDayCard(V){const L=(V.list||[]).filter(x=>x.date===V.date);if(!L.length)return '';const g=s=>L.find(x=>x.sh===s),A=g('am'),P=g('pm'),n=x=>x?clCalc(x).total/CL_VAT:0,day=P?n(P):n(A),eve=P?n(P)-n(A):0;
+  return `<div class="card stack clday"><h3 class="clh">📊 بيع اليوم بدون ضريبة <small class="cle">Day sales excl. VAT</small></h3><div class="clmatch"><div><small>☀️ الصباح · AM</small><b>${A?c2(n(A)):'—'}</b></div><div><small>🌙 المساء · PM</small><b>${P?c2(eve):'—'}</b></div><div class="cl-ok"><small>اليوم · Day</small><b>${c2(day)}</b></div></div><p class="sub" style="margin:0">بدون ضريبة القيمة المضافة 15% · Excluding 15% VAT</p></div>`}
 function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V=clD,R=clCalc(V),lock=!V.edit;
   const inp=(k,val,ph,attr)=>`<span class="clin"><input inputmode="text" dir="ltr" ${attr||'data-cl'}="${k}" value="${esc(val??'')}" placeholder="${ph||'0'}"><small data-eq="${k}">${clIsEx(val)?'= '+c2(clEx(val)):''}</small></span>`;
   const sel=(k,cur)=>`<select data-cl="${k}"><option value="">— اختر · Select —</option>${roster.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc((p.ar||p.name)+(p.ar&&p.name&&p.name!==p.ar?' · '+p.name:''))}</option>`).join('')}</select>`;
@@ -1986,7 +1988,7 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
    ${clDayCard(V)}
    <fieldset class="clfs" ${lock?'disabled':''}>
    <div class="card stack"><label class="lbl">مسؤول الإقفال · Closing by${sel('cashier',V.cashier)}</label><label class="lbl">مشرف الوردية · Supervisor${sel('supervisor',V.supervisor)}</label></div>
-   <div class="card stack">${V.sh==='pm'?'<div class="clhint">🌙 المساء: اكتب أرقام فودكس <b>لليوم كامل</b> (من فتح النظام الصبح) — الموقع يطرح الصباح لحاله ويطلع المساء للمالية.<br><small>Evening: enter the Foodics figures for the WHOLE day.</small></div>':''}<h3 class="clh">1. أرقام فودكس <small class="cle">Foodics figures</small></h3><p class="sub" style="margin:0">🧮 تقدر تجمع داخل الخانة: مثلاً <b dir="ltr">788+32</b>. <b>والكاش يحسبه الموقع:</b> الإجمالي − الشبكات والحوالات والهدايا والتطبيقات <b>خذ كل الأرقام من تقرير فودكس، مو من جهاز الشبكة.</b><span class="ltrl">You can add inside a box (e.g. 788+32). Cash is calculated: Net payments − cards, transfers, gifts and apps Take every figure from the Foodics report.</span></p>
+   <div class="card stack">${V.sh==='pm'?'<div class="clhint">🌙 المساء: اكتب أرقام فودكس <b>لليوم كامل</b> (من فتح النظام الصبح)، أما <b>الشبكة</b> فاكتب <b>موازنة المساء بس</b> من الجهاز — موازنة الصباح '+(V.amv?'(<b>'+c2((clEx(V.amv.inmaa)||0)+(clEx(V.amv.rajhi)||0))+'</b>) ':'')+'تنضاف لحالها.<br><small>Evening: Foodics figures for the WHOLE day; card machines = evening settlement only.</small></div>':''}<h3 class="clh">1. أرقام فودكس <small class="cle">Foodics figures</small></h3><p class="sub" style="margin:0">🧮 تقدر تجمع داخل الخانة: مثلاً <b dir="ltr">788+32</b>. <b>والكاش يحسبه الموقع:</b> الإجمالي − الشبكات والحوالات والهدايا والتطبيقات <b>خذ كل الأرقام من تقرير فودكس، مو من جهاز الشبكة.</b><span class="ltrl">You can add inside a box (e.g. 788+32). Cash is calculated: Net payments − cards, transfers, gifts and apps Take every figure from the Foodics report.</span></p>
     <label class="clrow cltop"><span>إجمالي فودكس<small>NET PAYMENTS (صافي المدفوعات)</small></span>${inp('ftotal',V.v.ftotal)}</label><div class="clsep"></div>
     ${CL_ROWS.map(([k,a,e,t],i)=>`${i&&CL_ROWS[i-1][3]!==t&&!(t==='disc'||CL_ROWS[i-1][3]==='disc')?'<div class="clsep"></div>':''}${k==='cash'?`<div class="clrow clcash"><span>${esc(a)}<small>CASH · calculated</small></span><b id="cl_cash" class="${R.cash<0?'neg':''}">${V.v.ftotal?c2(R.cash):'—'}</b></div>`:`<label class="clrow"><span>${esc(a)}<small>${esc(e)}${t==='disc'?' · discount, not counted':t==='ret'?' · للتسجيل فقط، ما يأثر على الكاش':''}</small></span>${inp(k,V.v[k])}</label>`}`).join('')}
     <div class="cltot clnet">💰 البيع بدون ضريبة · Sales excl. VAT: <b id="cl_net">${c2(R.total/CL_VAT)}</b> ريال <small>(الإجمالي ÷ 1.15)</small></div><div class="cltot">الإجمالي شامل الضريبة · Total incl. VAT: <b id="cl_total">${c2(R.total)}</b> ريال <small id="cl_split">(شبكات وحوالات ${c2(R.nonCash-R.apps)} · تطبيقات ${c2(R.apps)} · كاش ${c2(R.cash)})</small></div></div>
@@ -2026,7 +2028,7 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
     if(b.id==='cl_save'){const R=clCalc(V),er=$('#cl_e');er.textContent='';if(!V.cashier){er.textContent='اختر مسؤول الإقفال · Select who is closing';return}
       if(!clEx(V.v.ftotal)){er.textContent='اكتب إجمالي فودكس · Enter the Foodics total';return}if(R.cash<0){er.textContent='الكاش طلع بالسالب — راجع الأرقام · Cash is negative, check the numbers';return}
       if(!V.sig){er.textContent='الكاشير لازم يوقّع · The cashier must sign';return}
-      b.disabled=true;const doc={date:V.date,sh:V.sh,cashier:V.cashier,supervisor:V.supervisor||'',v:V.v,den:V.den,dsc:V.dsc,coins:V.coins,float:V.float,reason:String(V.reason||'').trim(),notes:String(V.notes||'').trim(),sig:V.sig,calc:R,by:uid,ts:Date.now(),...(V.saved?{edited:Date.now()}:{})};
+      b.disabled=true;const doc={date:V.date,sh:V.sh,cashier:V.cashier,supervisor:V.supervisor||'',v:V.v,...(V.sh==='pm'?{amv:V.amv||null}:{}),den:V.den,dsc:V.dsc,coins:V.coins,float:V.float,reason:String(V.reason||'').trim(),notes:String(V.notes||'').trim(),sig:V.sig,calc:R,by:uid,ts:Date.now(),...(V.saved?{edited:Date.now()}:{})};
       try{await db.doc('closing/'+V.date+'_'+V.sh).set(doc);toast('انحفظ الإقفال ✓ Saved');try{localStorage.removeItem('samraa_cl_'+V.date+'_'+V.sh)}catch(x){}try{window.__push&&window.__push.closed&&window.__push.closed(V.date,V.sh,!!V.saved)}catch(x){}openClose(V.date,V.sh)}catch(x){b.disabled=false;er.textContent='ما انحفظ — جرب مرة ثانية · Not saved, try again'}}}}
 /* ---- printing: morning sheet + evening sheet + daily form ---- */
 function clPettyTxt(V,R){if(String(V.float||'').trim()==='')return '<small>اعدّ العهدة لحالها — لازم تكون '+c2(CL_FIXED)+'</small>';const d=R.pdiff;return Math.abs(d)<0.01?'✅ العهدة كاملة '+c2(CL_FIXED):d<0?'🔴 نقص بالعهدة <b>'+c2(-d)+'</b> ريال (لقيت '+c2(R.flt)+' من '+c2(CL_FIXED)+')':'🟡 زيادة بالعهدة <b>'+c2(d)+'</b> ريال'}
@@ -2043,7 +2045,7 @@ function clSheet(V){const R=clCalc(V),[y,mo,dd]=V.date.split('-');
    <div class="pnotes"><b>ملاحظات / Notes</b><div>${esc([V.reason?'سبب الفرق: '+V.reason:'',V.notes||''].filter(Boolean).join(' — '))}</div></div></section>`}
 /* one SHIFT CLOSING sheet for the whole day = morning + evening added together */
 function clSheetDay(A,P){const L=[P||A],RS=L.map(clCalc),F=P||A,RF=clCalc(F),[y,mo,dd]=F.date.split('-');
-  const dsum=k=>{let t=0,any=false;for(const X of L){const n=clEx((X.dsc||{})[k]);if(n!=null){t+=n;any=true}}return any?t:''};const sum=k=>{let t=0,any=false;for(const X of L){const n=clEx((X.v||{})[k]);if(n!=null){t+=n;any=true}}return any?t:''};
+  const dsum=k=>{let t=0,any=false;for(const X of L){const n=clEx((X.dsc||{})[k]);if(n!=null){t+=n;any=true}}return any?t:''};const sum=k=>{let t=0,any=false;for(const X of L){let n=clEx((X.v||{})[k]);const m=(k==='inmaa'||k==='rajhi')&&X.sh==='pm'&&X.amv?clEx(X.amv[k]):null;if(m!=null)n=(n||0)+m;if(n!=null){t+=n;any=true}}return any?t:''};
   const tot=RS.reduce((a,r)=>a+r.total,0),cash=RS.reduce((a,r)=>a+r.cash,0),dep=RS.reduce((a,r)=>a+r.deposit,0),d=RF.diff;
   const row=(e,a,val)=>`<tr><td class="en">${e}</td><td class="vl">${val===''||val==null?'':c2(val)}</td><td class="ar">${a}</td></tr>`;
   const who=(X,lbl)=>X?`<tr><td class="en">Supervisor (${lbl}) /</td><td class="vl">${esc(clName(X.cashier))}</td><td class="ar">مسؤول الإقفال (${lbl==='AM'?'الصباح':'المساء'}) /</td></tr><tr><td class="en">Signature /</td><td class="vl">${X.sig?`<img class="psig" src="${X.sig}">`:''}</td><td class="ar">التوقيع /</td></tr>`:'';
@@ -2073,7 +2075,7 @@ function clDaily(A,P){const RA=A?clCalc(A):null,RP=P?clCalc(P):null,D=(A||P).dat
    <tr><td class="ar">اعتماد المحاسب (الاسم + التوقيع + التاريخ)<br><span>Accountant</span></td><td class="vl" colspan="3"></td></tr></table>
    ${A&&P?'':`<p class="pnote">${A?'إقفال المساء ما انحفظ — المعروض الصباح فقط':'ما فيه إقفال صباح — ما يمديني أفصل الصباح عن المساء، المعروض إجمالي اليوم'}</p>`}</section>`}
 async function clPrintDay(V){let A=null,P=null;toast('جاري تجهيز الورقة… · Preparing');try{const [a,p]=await Promise.race([Promise.all([db.doc('closing/'+V.date+'_am').get(),db.doc('closing/'+V.date+'_pm').get()]),new Promise((_,r)=>setTimeout(()=>r(new Error('slow')),5000))]);A=a.exists?a.data():null;P=p.exists?p.data():null}catch(e){}
-  if(!P&&V.sh==='pm')P=V;if(!A&&!P){toast('ما فيه إقفال محفوظ لهذا اليوم · No saved closing for this day');return}
+  if(!P&&V.sh==='pm')P=V;if(P){P={...P,amv:A?{inmaa:(A.v||{}).inmaa||'',rajhi:(A.v||{}).rajhi||''}:null}}if(!A&&!P){toast('ما فيه إقفال محفوظ لهذا اليوم · No saved closing for this day');return}
   let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.innerHTML=clSheetDay(A,P)+clDaily(A,P);
   const ims=[...pa.querySelectorAll('img')];await Promise.all(ims.map(i=>(i.complete&&i.naturalWidth)?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));await Promise.all(ims.map(i=>i.decode?i.decode().catch(()=>{}):0));if(clStandalone()||clIOS()){clPdf(pa,V.date);return}setTimeout(()=>window.print(),400)}
