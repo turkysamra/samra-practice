@@ -420,6 +420,13 @@ html.pvon body{padding-bottom:80px}
 @media print{.pdaily{font-size:11px}.pdaily .pt td,.pdaily .pt th{padding:2.5px 6px;line-height:1.2}.pdaily .pt{margin-bottom:6px}.pdaily .pt .vl{text-align:center}.pdaily .ar2 span,.pdaily th span{font-size:9px;opacity:.75}.pdaily .psig{height:24px;display:block;margin:0 auto}}
 
 .clwho{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.clwho .chk{display:flex;align-items:center;gap:6px;font-size:14px}
+
+.clperm{padding:0}.clperm>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:2px}.clperm>summary::-webkit-details-marker{display:none}
+.clperm>summary span{font-weight:700;font-size:15px}.clperm>summary small{color:var(--muted,#777);font-size:12px}.clperm[open]>summary{border-bottom:1px solid var(--line,#eee)}
+.clperm>p{margin:10px 16px 4px}.clwrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line,#f0f0f0)}.clwrow:last-child{border-bottom:0}
+.clwrow b{font-weight:600;font-size:14px;white-space:nowrap}.seg{display:flex;background:var(--bg2,#f2f0ec);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;font:inherit;font-size:12px;padding:6px 8px;border-radius:8px;color:inherit;cursor:pointer;white-space:nowrap}.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:700}
+.clmine{font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px;background:var(--bg2,#f2f0ec);text-align:center}
 </style>
 
 <header class="topbar" id="topbar"><button class="menub" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button><div class="tbt" id="tbTitle"></div><div class="tbs"></div></header>
@@ -432,7 +439,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v93</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v94</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -950,7 +957,7 @@ async function init(){
   const mo_=today().slice(0,7),pm_=(()=>{const [y,mm]=mo_.split('-').map(Number);const t=new Date(y,mm-2,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')})();
   const G=p=>{const r=db.doc(p);return (r.getFast?r.getFast():r.get()).catch(()=>null)};
   const [sv,s,r,b,a1,a2,mg,lv,cz]=await Promise.all([G('plan/sheets'),G('staff/'+uid),G('roster/list'),G('plan/'+today()),G('plan/award_'+mo_),G('plan/award_'+pm_),isAdmin?G('admin/managers'):null,G('plan/leaves'),G('plan/closers')]);
-  try{if(cz&&cz.exists&&Array.isArray((cz.data()||{}).ids))clUsers=cz.data().ids}catch(e){}
+  try{if(cz&&cz.exists&&Array.isArray((cz.data()||{}).ids)){clUsers=cz.data().ids;clShift=cz.data().sh||{}}}catch(e){}
   try{leaves=lv&&lv.exists?((lv.data()||{}).items||[]):[]}catch(e){}
   try{applySheets(sv&&sv.exists?(sv.data().ov||{}):{})}catch(e){}
   try{staff=s&&s.exists?s.data():null;roster=r&&r.exists?(r.data().people||[]):[];if(b&&b.exists)ingestPlan(today(),b.data())}catch(e){}
@@ -1947,7 +1954,7 @@ const CL_ROWS=[['inmaa','شبكة الإنماء','INMAA-VISA','pay'],['rajhi','
   ['bonat','بونات','BONAT','disc'],['ret','مرتجع','RETURN','ret']];
 const CL_DISC=[['meals','وجبات موظفين','Employee Meals'],['comp','تعويضات عملاء','Customer Compensation'],['mkt','تسويق (عروض / تجربة منتج)','Marketing'],['hosp','ضيافة','Hospitality'],
   ['ownm','وجبات الملاك — معاذ','Owner Mouath'],['owna','وجبات الملاك — عزيز','Owner Azeez'],['ownf','وجبات الملاك — العائلة','Owner Family'],['sup','خصم إداري استثنائي (بموافقة المشرف)','Discount Approved By Supervisor'],['coupon','كوبونات وأكواد خصم','Coupon'],['waste','تالف / هالك مرصود بالقيمة','Waste']];
-const CL_VAT=1.15,CL_TIME={am:'4:00 م',pm:'12:00 ص'},CL_FIXED=1000,CL_USERS=['tauquir'];let clUsers=CL_USERS.slice();
+const CL_VAT=1.15,CL_TIME={am:'4:00 م',pm:'12:00 ص'},CL_FIXED=1000,CL_USERS=['tauquir'];let clUsers=CL_USERS.slice(),clShift={};
 const isCloser=()=>!!(staff&&clUsers.includes(staff.rid));
 let clD=null;
 const c2=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
@@ -1969,15 +1976,16 @@ function clCalc(V){V=V||{};const vv=V.v||{},f=k=>clEx(vv[k])||0;const counted=CL
   return {counted,pay,apps,total,cash,nonCash,flt,pdiff,expected,diff,deposit,pret,disc,visa:f('inmaa')+f('rajhi')+amv,amv}}
 const clName=id=>((roster.find(p=>p.id===id)||{}).ar)||'';
 async function openClose(D,S){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();d.innerHTML='<div class="msg">جاري التحميل…</div>';
-  const nwm=nowWorkMin(),date=D||today(),sh=S||(nwm<17*60?'am':'pm');let C=null,cfg=null,list=[];
+  const nwm=nowWorkMin(),onlyMine=isCloser()&&!myMgr(),mySh=onlyMine?clShift[staff.rid]:'';
+  const date=onlyMine?today():(D||today()),sh=(onlyMine&&(mySh==='am'||mySh==='pm'))?mySh:(S||(nwm<17*60?'am':'pm'));let C=null,cfg=null,list=[];
   try{const [a,b]=await Promise.all([db.doc('closing/'+date+'_'+sh).get(),db.doc('closing/config').get()]);C=a.exists?a.data():null;cfg=b.exists?b.data():null}catch(e){}
-  try{const ds=[0,-1,-2,-3,-4,-5,-6].map(n=>addDays(today(),n));const got=await Promise.all(ds.flatMap(x=>['am','pm'].map(s=>db.doc('closing/'+x+'_'+s).get().then(r=>r.exists?r.data():null).catch(()=>null))));list=got.filter(Boolean)}catch(e){}
+  if(!onlyMine)try{const ds=[0,-1,-2,-3,-4,-5,-6].map(n=>addDays(today(),n));const got=await Promise.all(ds.flatMap(x=>['am','pm'].map(s=>db.doc('closing/'+x+'_'+s).get().then(r=>r.exists?r.data():null).catch(()=>null))));list=got.filter(Boolean)}catch(e){}
   let AMd=null;if(sh==='pm'){try{const r=await db.doc('closing/'+date+'_am').get();AMd=r.exists?r.data():null}catch(e){}}
   if(view!=='closing')return;
   const whoHas=r=>{const p=roster.find(p=>{const a=planFor(date,p.id);return a&&!a.off&&(a.sh||'am')===sh&&(a.st||[]).includes(r)});return p?p.id:''};
   clD=C?{...C,v:{...(C.v||{})},den:{...(C.den||{})},dsc:{...(C.dsc||{})}}:{date,sh,cashier:isCloser()&&!myMgr()?staff.rid:whoHas(sh==='am'?'cashier_am':'cashier'),supervisor:whoHas('supervisor'),v:{},den:{},dsc:{},coins:'',float:'',reason:'',notes:'',sig:''};
   if(!C){try{const dr=JSON.parse(localStorage.getItem('samraa_cl_'+date+'_'+sh)||'null');if(dr){clD.v={...dr.v};clD.dsc={...dr.dsc};['cashier','supervisor','notes'].forEach(k=>{if(dr[k])clD[k]=dr[k]})}}catch(e){}}
-  clD.date=date;clD.sh=sh;clD.saved=!!C;if(sh==='pm')clD.amv=AMd?{inmaa:(AMd.v||{}).inmaa||'',rajhi:(AMd.v||{}).rajhi||''}:null;clD.edit=!C;clD.list=list;clD.baseFloat=(cfg&&cfg.float)||CL_FIXED;drawClose()}
+  clD.date=date;clD.sh=sh;clD.mine=onlyMine;clD.fixSh=onlyMine&&(mySh==='am'||mySh==='pm');clD.saved=!!C;if(sh==='pm')clD.amv=AMd?{inmaa:(AMd.v||{}).inmaa||'',rajhi:(AMd.v||{}).rajhi||''}:null;clD.edit=!C;clD.list=list;clD.baseFloat=(cfg&&cfg.float)||CL_FIXED;drawClose()}
 function clDayCard(V){const L=(V.list||[]).filter(x=>x.date===V.date);if(!L.length)return '';const g=s=>L.find(x=>x.sh===s),A=g('am'),P=g('pm'),n=x=>x?clCalc(x).total/CL_VAT:0,day=P?n(P):n(A),eve=P?n(P)-n(A):0;
   return `<div class="card stack clday"><h3 class="clh">📊 بيع اليوم بدون ضريبة <small class="cle">Day sales excl. VAT</small></h3><div class="clmatch"><div><small>☀️ الصباح · AM</small><b>${A?c2(n(A)):'—'}</b></div><div><small>🌙 المساء · PM</small><b>${P?c2(eve):'—'}</b></div><div class="cl-ok"><small>اليوم · Day</small><b>${c2(day)}</b></div></div><p class="sub" style="margin:0">بدون ضريبة القيمة المضافة 15% · Excluding 15% VAT</p></div>`}
 function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V=clD,R=clCalc(V),lock=!V.edit;
@@ -1985,10 +1993,10 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
   const sel=(k,cur)=>`<select data-cl="${k}"><option value="">— اختر · Select —</option>${roster.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc((p.ar||p.name)+(p.ar&&p.name&&p.name!==p.ar?' · '+p.name:''))}</option>`).join('')}</select>`;
   d.innerHTML=`<div class="fade stack">
    <div class="card stack"><h2>🧾 إقفال الكاشير <small class="cle">Cashier Closing</small></h2><p class="sub" style="margin-top:-6px">الصباحي يقفل ${CL_TIME.am}، والمسائي ${CL_TIME.pm}.<span class="ltrl">Morning closes at 4:00 PM, evening at 12:00 AM.</span></p>
-    <div class="datebar"><label class="dpick"><span>${esc(dayName(V.date))}</span><input type="date" id="cl_date" value="${V.date}" max="${today()}"></label>
-     <button class="btn ${V.sh==='am'?'pri':''}" data-clsh="am">☀️ صباحي · AM</button><button class="btn ${V.sh==='pm'?'pri':''}" data-clsh="pm">🌙 مسائي · PM</button></div>
+    ${V.mine?`<div class="clmine">📅 ${esc(dayName(V.date))} · ${V.sh==='am'?'☀️ الشفت الصباحي · AM':'🌙 الشفت المسائي · PM'}</div>${V.fixSh?'':`<div class="datebar"><button class="btn ${V.sh==='am'?'pri':''}" data-clsh="am">☀️ صباحي · AM</button><button class="btn ${V.sh==='pm'?'pri':''}" data-clsh="pm">🌙 مسائي · PM</button></div>`}`:`<div class="datebar"><label class="dpick"><span>${esc(dayName(V.date))}</span><input type="date" id="cl_date" value="${V.date}" max="${today()}"></label>
+     <button class="btn ${V.sh==='am'?'pri':''}" data-clsh="am">☀️ صباحي · AM</button><button class="btn ${V.sh==='pm'?'pri':''}" data-clsh="pm">🌙 مسائي · PM</button></div>`}
     ${V.saved?`<div class="clsaved">✓ محفوظ · Saved ${hm(V.ts)}${lock?` <button class="btn sm" id="cl_edit">✏️ تعديل · Edit</button>`:' — تعدّل الحين · editing'}</div>`:''}</div>
-   ${clDayCard(V)}
+   ${V.mine?'':clDayCard(V)}
    <fieldset class="clfs" ${lock?'disabled':''}>
    <div class="card stack"><label class="lbl">مسؤول الإقفال · Closing by${sel('cashier',V.cashier)}</label><label class="lbl">مشرف الوردية · Supervisor${sel('supervisor',V.supervisor)}</label></div>
    <div class="card stack">${V.sh==='pm'?'<div class="clhint">🌙 المساء: اكتب أرقام فودكس <b>لليوم كامل</b> (من فتح النظام الصبح)، أما <b>الشبكة</b> فاكتب <b>موازنة المساء بس</b> من الجهاز — موازنة الصباح '+(V.amv?'(<b>'+c2((clEx(V.amv.inmaa)||0)+(clEx(V.amv.rajhi)||0))+'</b>) ':'')+'تنضاف لحالها.<br><small>Evening: Foodics figures for the WHOLE day; card machines = evening settlement only.</small></div>':''}<h3 class="clh">1. أرقام فودكس <small class="cle">Foodics figures</small></h3><p class="sub" style="margin:0">🧮 تقدر تجمع داخل الخانة: مثلاً <b dir="ltr">788+32</b>. <b>والكاش يحسبه الموقع:</b> الإجمالي − الشبكات والحوالات والهدايا والتطبيقات <b>خذ كل الأرقام من تقرير فودكس، مو من جهاز الشبكة.</b><span class="ltrl">You can add inside a box (e.g. 788+32). Cash is calculated: Net payments − cards, transfers, gifts and apps Take every figure from the Foodics report.</span></p>
@@ -2007,7 +2015,9 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
    <div class="card stack"><div class="err" id="cl_e"></div>
     <div class="edbar">${lock?'':`<button class="btn pri" id="cl_save">💾 حفظ · Save</button>`}${V.sh==='pm'?`<button class="btn" id="cl_print">🖨️ طباعة أوراق اليوم · Print</button>`:''}</div>
     <p class="sub" style="margin:0">${V.sh==='pm'?'تنطبع ورقتين: إقفال اليوم، ونموذج المالية (الصباح / المساء / الإجمالي).<span class="ltrl">Prints the day closing sheet + the finance form (morning / evening / day).</span>':'شفت الصباح ما يطبع — أوراقه تنطبع مع إقفال المساء.<span class="ltrl">Morning is printed with the evening closing.</span>'} 📎 أرفق تقارير التطبيقات وإيصالات الحوالات.<span class="ltrl">Attach app reports &amp; transfer receipts.</span></p></div>
-   ${ownerFlag&&!asMgr?`<div class="card stack" id="cl_who"><h3 class="clh">🔑 مين يقدر يقفل <small class="cle">Who can close</small></h3><p class="sub" style="margin:0">اللي تختاره تطلع له خانة «إقفال الكاشير» في قائمته ويقدر يحفظ الإقفال. المدراء يقدرون دايم.</p><div class="clwho">${roster.filter(p=>!MANAGERS.some(m=>m.id===p.id)).map(p=>`<label class="chk"><input type="checkbox" data-clwho="${esc(p.id)}" ${clUsers.includes(p.id)?'checked':''}> ${esc(p.ar||p.name)}</label>`).join('')}</div><button class="btn sm pri" id="cl_whos">حفظ الصلاحيات</button></div>`:''}
+   ${ownerFlag&&!asMgr?`<details class="card clperm" id="cl_who"><summary><span>🔑 صلاحيات الإقفال</span><small>${clUsers.length?esc(clUsers.map(clName).filter(Boolean).join('، ')):'ما أحد'}</small></summary>
+    <p class="sub">اختر لكل موظف الشفت اللي يقفله. يشوف إقفال اليوم لشفته بس، وما يشوف بيع أي يوم ثاني. المدراء يقدرون دايم.</p>
+    ${roster.filter(p=>!MANAGERS.some(m=>m.id===p.id)).map(p=>{const on=clUsers.includes(p.id),w=on?(clShift[p.id]||'both'):'';return `<div class="clwrow"><b>${esc(p.ar||p.name)}</b><div class="seg">${[['','لا'],['am','☀️ صباح'],['pm','🌙 مساء'],['both','الاثنين']].map(([k,l])=>`<button type="button" class="${w===k?'on':''}" data-wid="${esc(p.id)}" data-wsh="${k}">${l}</button>`).join('')}</div></div>`}).join('')}</details>`:''}
    ${V.list&&V.list.length?`<div class="card stack"><h3 class="clh">آخر الإقفالات · Recent</h3>${V.list.map(x=>{const r=clCalc(x);return `<button class="row clold" data-clopen="${x.date}|${x.sh}"><div class="t"><b>${esc(dayName(x.date))} · ${x.sh==='am'?'صباحي':'مسائي'}</b><small>${esc(clName(x.cashier))} · البيع بدون ضريبة ${c2(r.total/CL_VAT)}</small></div><span class="pill p-ok">كاش ${c2(r.cash)}</span></button>`}).join('')}</div>`:''}
   </div>`;
   // signature pad
@@ -2028,7 +2038,8 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
     if(b.dataset.clsh){openClose(V.date,b.dataset.clsh);return}
     if(b.dataset.clopen){const [x,s]=b.dataset.clopen.split('|');openClose(x,s);return}
     if(b.id==='cl_edit'){V.edit=true;drawClose();return}
-    if(b.id==='cl_whos'){const ids=[...d.querySelectorAll('[data-clwho]')].filter(x=>x.checked).map(x=>x.dataset.clwho);b.disabled=true;try{await db.doc('plan/closers').set({ids,ts:Date.now(),by:uid});clUsers=ids;toast('انحفظت صلاحيات الإقفال ✓')}catch(x){toast('ما انحفظ — جرب مرة ثانية')}b.disabled=false;return}
+    if(b.dataset.wid!=null&&b.dataset.wsh!=null){const id=b.dataset.wid,w=b.dataset.wsh,ids=clUsers.filter(x=>x!==id),sh={...clShift};delete sh[id];if(w){ids.push(id);sh[id]=w}
+      b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));try{await db.doc('plan/closers').set({ids,sh,ts:Date.now(),by:uid});clUsers=ids;clShift=sh;const sm=d.querySelector('#cl_who summary small');if(sm)sm.textContent=ids.map(clName).filter(Boolean).join('، ')||'ما أحد';toast(w?'✓ '+clName(id)+' يقفل '+(w==='am'?'الصباح':w==='pm'?'المساء':'الشفتين'):'انشالت صلاحية '+clName(id))}catch(x){toast('ما انحفظ — جرب مرة ثانية')}return}
     if(b.id==='cl_print'){clPrintDay(V);return}
     if(b.id==='cl_save'){const R=clCalc(V),er=$('#cl_e');er.textContent='';if(!V.cashier){er.textContent='اختر مسؤول الإقفال · Select who is closing';return}
       if(!clEx(V.v.ftotal)){er.textContent='اكتب إجمالي فودكس · Enter the Foodics total';return}if(R.cash<0){er.textContent='الكاش طلع بالسالب — راجع الأرقام · Cash is negative, check the numbers';return}
