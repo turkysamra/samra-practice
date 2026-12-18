@@ -427,6 +427,10 @@ html.pvon body{padding-bottom:80px}
 .clwrow b{font-weight:600;font-size:14px;white-space:nowrap}.seg{display:flex;background:var(--bg2,#f2f0ec);border-radius:10px;padding:3px;gap:2px}
 .seg button{border:0;background:transparent;font:inherit;font-size:12px;padding:6px 8px;border-radius:8px;color:inherit;cursor:pointer;white-space:nowrap}.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:700}
 .clmine{font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px;background:var(--bg2,#f2f0ec);text-align:center}
+
+.stabs{display:flex;gap:4px;background:var(--bg2,#f2f0ec);border-radius:12px;padding:4px;margin:4px 0 12px}
+.stabs button{flex:1;border:0;background:transparent;font:inherit;font-size:14px;padding:9px 4px;border-radius:9px;color:inherit;cursor:pointer;white-space:nowrap}
+.stabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:700}
 </style>
 
 <header class="topbar" id="topbar"><button class="menub" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button><div class="tbt" id="tbTitle"></div><div class="tbs"></div></header>
@@ -439,7 +443,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v94</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v95</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -2194,22 +2198,29 @@ function drawSheets(){const d=$('#dash');if(view!=='sheets')return;let n=0;
   }}
 /* ======================= app shell: ☰ menu ======================= */
 const isOwnerF=()=>ownerFlag;
-const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','🧑‍🍳','الموظفين اليوم'],['plan','🗓️','التوزيع'],['teamv','👥','توزيع الموظفين'],['needs','🧰','احتياجات الفرع'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
-const TITLES={leaves:'الإجازات',needs:'احتياجات الفرع',teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين اليوم',plan:'التوزيع',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
+const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','👥','الموظفين'],['plan','🗓️','التوزيع'],['teamv','👥','توزيع الموظفين'],['needs','🧰','احتياجات الفرع'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
+const TITLES={leaves:'الإجازات',needs:'احتياجات الفرع',teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين',plan:'الموظفين',teamv0:'',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
 let view='home';
 function setTitle(){const t=$('#tbTitle');if(!t)return;t.textContent=TITLES[view]||({week:t_('weekSched'),home:t_('home'),checklist:t_('myChecklist'),team:t_('team'),me:t_('myDetails')}[view])||''}
 function renderDrawer(){
   const p=$('#dpanel'),showAdmin=isAdmin&&db;const who_=meMgr?`<div class="dwho"><b>${esc(meMgr.ar)}</b><small>${esc(meMgr.title)}</small></div>`:(staff&&staff.rid&&rosterById()[staff.rid]?`<div class="dwho"><b>${esc(lang==='ar'?rosterById()[staff.rid].ar:rosterById()[staff.rid].name)}</b></div>`:'');
   const item=(v,ic,l)=>`<button class="ditem ${view===v?'on':''}" data-go="${v}"><span>${ic}</span>${esc(l)}</button>`;
   p.innerHTML=`<div class="dtopp"><img src="${document.querySelector('.logo').src}" alt="سمراء"><button class="dclose" data-go="__close" aria-label="إغلاق">✕</button></div>${who_}
-   <div class="dgrp">${item('home','🏠',t_('home'))}${staff&&staff.rid&&!pureMgr()?item('checklist','📝',t_('myChecklist'))+item('team','👥',t_('team')):''}${item('week','📅',t_('weekSched'))}${isOwnerF()&&!asMgr?item('asbassam','👁️','معاينة كبسام'):''}${isCloser()&&!myMgr()?item('closing','🧾','إقفال الكاشير'):''}${staff&&!pureMgr()?item('me','👤',t_('myDetails')):''}</div>
-   ${showAdmin&&meMgr?ADMIN_NAV.map(([g,items])=>{const its=items.filter(x=>can(x[0]));return its.length?`<div class="dgl">${g}</div><div class="dgrp" dir="rtl">${its.map(x=>item(...x)).join('')}</div>`:''}).join(''):''}
+   <div class="dgrp">${item('home','🏠',t_('home'))}${staff&&staff.rid&&!pureMgr()?item('checklist','📝',t_('myChecklist'))+item('team','👥',t_('team')):''}${meMgr&&isAdmin&&can('staff')?'':item('week','📅',t_('weekSched'))}${isOwnerF()&&!asMgr?item('asbassam','👁️','معاينة كبسام'):''}${isCloser()&&!myMgr()?item('closing','🧾','إقفال الكاشير'):''}${staff&&!pureMgr()?item('me','👤',t_('myDetails')):''}</div>
+   ${showAdmin&&meMgr?ADMIN_NAV.map(([g,items])=>{const its=items.filter(x=>can(x[0])&&!(can('staff')&&(x[0]==='plan'||x[0]==='teamv')));return its.length?`<div class="dgl">${g}</div><div class="dgrp" dir="rtl">${its.map(x=>item(...x)).join('')}</div>`:''}).join(''):''}
    ${window.__logout?`<div class="dgrp" style="margin-top:10px">${item('__logout','🚪',lang==='ar'||!staff?'تسجيل خروج':(lang==='hi'?'लॉग आउट':lang==='bn'?'লগ আউট':'Log out'))}</div>`:''}
    ${isOwnerF()?`<div class="dgl">صاحب الرابط</div><div class="dgrp" dir="rtl">${item('__gate','🚪','معاينة شاشة الدخول (كأنك شخص جديد)')}</div>`:''}`;
   p.onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='__close')return closeDrawer();go(b.dataset.go)};
 }
 function openDrawer(){renderDrawer();const d=$('#drawer');document.documentElement.classList.add('noscroll');d.hidden=false;requestAnimationFrame(()=>d.classList.add('on'))}
 function closeDrawer(){const d=$('#drawer');d.classList.remove('on');document.documentElement.classList.remove('noscroll');setTimeout(()=>{d.hidden=true},rm?0:260)}
+/* staff hub: today's staff · distribution · weekly schedule share one menu entry, with tabs on top */
+const STABS=()=>{if(!(meMgr&&isAdmin&&can('staff')))return null;const t=[['staff','🧑‍🍳','اليوم']];if(can('plan'))t.push(['plan','🗓️','التوزيع']);else if(can('teamv'))t.push(['teamv','👥','التوزيع']);t.push(['week','📅','جدول الدوام']);return t};
+function stabsFix(){const d=$('#dash');if(!d||d.hidden)return;const T=STABS(),on=T&&T.some(x=>x[0]===view);const ex=d.querySelector(':scope>.stabs');
+  if(!on){if(ex)ex.remove();return}if(ex&&ex.dataset.v===view)return;if(ex)ex.remove();
+  const bar=document.createElement('div');bar.className='stabs';bar.dataset.v=view;bar.innerHTML=T.map(([v,ic,l])=>`<button type="button" class="${v===view?'on':''}" data-st="${v}">${ic} ${l}</button>`).join('');
+  bar.onclick=e=>{const b=e.target.closest('[data-st]');if(b&&b.dataset.st!==view)go(b.dataset.st)};d.prepend(bar)}
+try{new MutationObserver(()=>stabsFix()).observe(document.getElementById('dash'),{childList:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
 function go(v){closeDrawer();
   if(v==='__pick'){forcePick=true;previewNew=false;ensureMgr(()=>{closeDash();go('home')});return}
   if(v==='__logout'){if(window.__logout)window.__logout();return}
