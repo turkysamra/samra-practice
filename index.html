@@ -431,6 +431,9 @@ html.pvon body{padding-bottom:80px}
 .stabs{display:flex;gap:4px;background:var(--bg2,#f2f0ec);border-radius:12px;padding:4px;margin:4px 0 12px}
 .stabs button{flex:1;border:0;background:transparent;font:inherit;font-size:14px;padding:9px 4px;border-radius:9px;color:inherit;cursor:pointer;white-space:nowrap}
 .stabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:700}
+
+.clin{position:relative}.clop{display:none;position:absolute;top:7px;width:28px;height:32px;padding:0;border:0;border-radius:8px;background:var(--bg2,#f2f0ec);color:inherit;font:700 18px/32px inherit;text-align:center;z-index:1}
+.clop.m{left:4px}.clop.p{right:4px}.clin:focus-within .clop{display:block}.clrow .clin:focus-within input{padding-left:33px;padding-right:33px;font-size:16px;letter-spacing:-.3px}
 </style>
 
 <header class="topbar" id="topbar"><button class="menub" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button><div class="tbt" id="tbTitle"></div><div class="tbs"></div></header>
@@ -443,7 +446,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v95</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v96</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1956,14 +1959,14 @@ const CL_DEN=[500,200,100,50,20,10,5,1];
 const CL_ROWS=[['inmaa','شبكة الإنماء','INMAA-VISA','pay'],['rajhi','شبكة الراجحي','RAJHI-VISA','pay'],['cash','كاش','CASH','pay'],['transfers','حوالات','TRANSFERS','pay'],['gifts','بطاقات هدايا / قسائم','GIFTS','pay'],
   ['chefs','شيفز','CHEFS','app'],['hunger','هنقرستيشن','HUNGER STATION','app'],['jahez','جاهز','JAHEZ','app'],['ninja','نينجا','NINJA','app'],['nuggtah','نقطة','NUGGTAH','app'],['keeta','كيتا','KEETA','app'],['yalla','يلا','YALLA','app'],['ermine','إيرماين','ERMINE','app'],['others','أخرى','OTHERS','app'],
   ['bonat','بونات','BONAT','disc'],['ret','مرتجع','RETURN','ret']];
-const CL_DISC=[['meals','وجبات موظفين','Employee Meals'],['comp','تعويضات عملاء','Customer Compensation'],['mkt','تسويق (عروض / تجربة منتج)','Marketing'],['hosp','ضيافة','Hospitality'],
+const CL_FORM=['inmaa','rajhi','cash','keeta','hunger','chefs','jahez','nuggtah','ninja','ret','others','yalla','ermine','transfers','gifts','bonat'].map(k=>CL_ROWS.find(x=>x[0]===k)),CL_SEP=['keeta','ret','others'],CL_DISC=[['meals','وجبات موظفين','Employee Meals'],['comp','تعويضات عملاء','Customer Compensation'],['mkt','تسويق (عروض / تجربة منتج)','Marketing'],['hosp','ضيافة','Hospitality'],
   ['ownm','وجبات الملاك — معاذ','Owner Mouath'],['owna','وجبات الملاك — عزيز','Owner Azeez'],['ownf','وجبات الملاك — العائلة','Owner Family'],['sup','خصم إداري استثنائي (بموافقة المشرف)','Discount Approved By Supervisor'],['coupon','كوبونات وأكواد خصم','Coupon'],['waste','تالف / هالك مرصود بالقيمة','Waste']];
 const CL_VAT=1.15,CL_TIME={am:'4:00 م',pm:'12:00 ص'},CL_FIXED=1000,CL_USERS=['tauquir'];let clUsers=CL_USERS.slice(),clShift={};
 const isCloser=()=>!!(staff&&clUsers.includes(staff.rid));
 let clD=null;
 const c2=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
 /* amount fields accept sums like "788+32-5" */
-const clEx=s=>{const t=String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/\s+/g,'').replace(/[×x]/gi,'*');if(!t)return null;
+const clEx=s=>{const t=String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٬/g,'').replace(/[,،](?=\d{3}(?!\d))/g,'').replace(/[٫,،]/g,'.').replace(/\s+/g,'').replace(/[×x]/gi,'*');if(!t)return null;
   if(!/^[-+*\d.]+$/.test(t))return num(t);let tot=0,ok=false;for(const term of t.match(/[+-]?[^+-]+/g)||[]){const sg=term[0]==='-'?-1:1,body=term.replace(/^[+-]/,'');const v=body.split('*').reduce((a,x)=>a*(parseFloat(x)||0),1);if(body)ok=true;tot+=sg*v}return ok?Math.round(tot*100)/100:null};
 const clIsEx=s=>/[+\-*×x]/.test(String(s||'').replace(/^-/,''));
 function clCalc(V){V=V||{};const vv=V.v||{},f=k=>clEx(vv[k])||0;const counted=CL_DEN.reduce((a,d)=>a+d*(num((V.den||{})[d])||0),0)+(clEx(V.coins)||0);
@@ -1993,7 +1996,7 @@ async function openClose(D,S){closeDash();dashDir();$('#emp').hidden=true;const 
 function clDayCard(V){const L=(V.list||[]).filter(x=>x.date===V.date);if(!L.length)return '';const g=s=>L.find(x=>x.sh===s),A=g('am'),P=g('pm'),n=x=>x?clCalc(x).total/CL_VAT:0,day=P?n(P):n(A),eve=P?n(P)-n(A):0;
   return `<div class="card stack clday"><h3 class="clh">📊 بيع اليوم بدون ضريبة <small class="cle">Day sales excl. VAT</small></h3><div class="clmatch"><div><small>☀️ الصباح · AM</small><b>${A?c2(n(A)):'—'}</b></div><div><small>🌙 المساء · PM</small><b>${P?c2(eve):'—'}</b></div><div class="cl-ok"><small>اليوم · Day</small><b>${c2(day)}</b></div></div><p class="sub" style="margin:0">بدون ضريبة القيمة المضافة 15% · Excluding 15% VAT</p></div>`}
 function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V=clD,R=clCalc(V),lock=!V.edit;
-  const inp=(k,val,ph,attr)=>`<span class="clin"><input inputmode="text" dir="ltr" ${attr||'data-cl'}="${k}" value="${esc(val??'')}" placeholder="${ph||'0'}"><small data-eq="${k}">${clIsEx(val)?'= '+c2(clEx(val)):''}</small></span>`;
+  const inp=(k,val,ph,attr)=>`<span class="clin"><button type="button" class="clop m" data-op="-" tabindex="-1">−</button><button type="button" class="clop p" data-op="+" tabindex="-1">+</button><input inputmode="decimal" autocomplete="off" dir="ltr" ${attr||'data-cl'}="${k}" value="${esc(val??'')}" placeholder="${ph||'0'}"><small data-eq="${k}">${clIsEx(val)?'= '+c2(clEx(val)):''}</small></span>`;
   const sel=(k,cur)=>`<select data-cl="${k}"><option value="">— اختر · Select —</option>${roster.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc((p.ar||p.name)+(p.ar&&p.name&&p.name!==p.ar?' · '+p.name:''))}</option>`).join('')}</select>`;
   d.innerHTML=`<div class="fade stack">
    <div class="card stack"><h2>🧾 إقفال الكاشير <small class="cle">Cashier Closing</small></h2><p class="sub" style="margin-top:-6px">الصباحي يقفل ${CL_TIME.am}، والمسائي ${CL_TIME.pm}.<span class="ltrl">Morning closes at 4:00 PM, evening at 12:00 AM.</span></p>
@@ -2005,7 +2008,7 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
    <div class="card stack"><label class="lbl">مسؤول الإقفال · Closing by${sel('cashier',V.cashier)}</label><label class="lbl">مشرف الوردية · Supervisor${sel('supervisor',V.supervisor)}</label></div>
    <div class="card stack">${V.sh==='pm'?'<div class="clhint">🌙 المساء: اكتب أرقام فودكس <b>لليوم كامل</b> (من فتح النظام الصبح)، أما <b>الشبكة</b> فاكتب <b>موازنة المساء بس</b> من الجهاز — موازنة الصباح '+(V.amv?'(<b>'+c2((clEx(V.amv.inmaa)||0)+(clEx(V.amv.rajhi)||0))+'</b>) ':'')+'تنضاف لحالها.<br><small>Evening: Foodics figures for the WHOLE day; card machines = evening settlement only.</small></div>':''}<h3 class="clh">1. أرقام فودكس <small class="cle">Foodics figures</small></h3><p class="sub" style="margin:0">🧮 تقدر تجمع داخل الخانة: مثلاً <b dir="ltr">788+32</b>. <b>والكاش يحسبه الموقع:</b> الإجمالي − الشبكات والحوالات والهدايا والتطبيقات <b>خذ كل الأرقام من تقرير فودكس، مو من جهاز الشبكة.</b><span class="ltrl">You can add inside a box (e.g. 788+32). Cash is calculated: Net payments − cards, transfers, gifts and apps Take every figure from the Foodics report.</span></p>
     <label class="clrow cltop"><span>إجمالي فودكس<small>NET PAYMENTS (صافي المدفوعات)</small></span>${inp('ftotal',V.v.ftotal)}</label><div class="clsep"></div>
-    ${CL_ROWS.map(([k,a,e,t],i)=>`${i&&CL_ROWS[i-1][3]!==t&&!(t==='disc'||CL_ROWS[i-1][3]==='disc')?'<div class="clsep"></div>':''}${k==='cash'?`<div class="clrow clcash"><span>${esc(a)}<small>CASH · calculated</small></span><b id="cl_cash" class="${R.cash<0?'neg':''}">${V.v.ftotal?c2(R.cash):'—'}</b></div>`:`<label class="clrow"><span>${esc(a)}<small>${esc(e)}${t==='disc'?' · discount, not counted':t==='ret'?' · للتسجيل فقط، ما يأثر على الكاش':''}</small></span>${inp(k,V.v[k])}</label>`}`).join('')}
+    ${CL_FORM.map(([k,a,e,t])=>`${CL_SEP.includes(k)?'<div class="clsep"></div>':''}${k==='cash'?`<div class="clrow clcash"><span>${esc(a)}<small>CASH · calculated</small></span><b id="cl_cash" class="${R.cash<0?'neg':''}">${V.v.ftotal?c2(R.cash):'—'}</b></div>`:`<label class="clrow"><span>${esc(a)}<small>${esc(e)}${t==='disc'?' · discount, not counted':t==='ret'?' · للتسجيل فقط، ما يأثر على الكاش':''}</small></span>${inp(k,V.v[k])}</label>`}`).join('')}
     <div class="cltot clnet">💰 البيع بدون ضريبة · Sales excl. VAT: <b id="cl_net">${c2(R.total/CL_VAT)}</b> ريال <small>(الإجمالي ÷ 1.15)</small></div><div class="cltot">الإجمالي شامل الضريبة · Total incl. VAT: <b id="cl_total">${c2(R.total)}</b> ريال <small id="cl_split">(شبكات وحوالات ${c2(R.nonCash-R.apps)} · تطبيقات ${c2(R.apps)} · كاش ${c2(R.cash)})</small></div></div>
    <div class="card stack"><h3 class="clh">2. الخصومات <small class="cle">Discounts (Foodics)</small></h3>
     ${CL_DISC.map(([k,a,e])=>`<label class="clrow"><span>${esc(a)}<small>${esc(e)}</small></span>${inp(k,V.dsc[k],'0','data-cld')}</label>`).join('')}
@@ -2038,7 +2041,10 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
   d.oninput=e=>{const t=e.target;let k=null;if(t.dataset.den){V.den[t.dataset.den]=t.value}else if(t.dataset.cld){k=t.dataset.cld;V.dsc[k]=t.value}else if(t.dataset.cl){k=t.dataset.cl;if(['coins','float','cashier','supervisor','reason','notes'].includes(k))V[k]=t.value;else V.v[k]=t.value}else return;if(!V.saved)try{localStorage.setItem('samraa_cl_'+V.date+'_'+V.sh,JSON.stringify({v:V.v,dsc:V.dsc,cashier:V.cashier,supervisor:V.supervisor,notes:V.notes}))}catch(x){}
     if(k){const q=d.querySelector(`[data-eq="${k}"]`);if(q)q.textContent=clIsEx(t.value)?'= '+c2(clEx(t.value)):''}upd()};
   d.onchange=e=>{if(e.target.id==='cl_date'&&e.target.value)openClose(e.target.value>today()?today():e.target.value,V.sh);const k=e.target.dataset.cl;if(k==='cashier'||k==='supervisor')V[k]=e.target.value};
+  /* keep the keypad open while tapping + / − */
+  d.onmousedown=e=>{if(e.target.closest('.clop'))e.preventDefault()};
   d.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.op){const f=b.parentElement.querySelector('input');if(!f||!f.value.trim())return;f.value=f.value.trim().replace(/[+\-]$/,'')+b.dataset.op;f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(x){}f.dispatchEvent(new Event('input',{bubbles:true}));return}
     if(b.dataset.clsh){openClose(V.date,b.dataset.clsh);return}
     if(b.dataset.clopen){const [x,s]=b.dataset.clopen.split('|');openClose(x,s);return}
     if(b.id==='cl_edit'){V.edit=true;drawClose();return}
