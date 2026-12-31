@@ -465,7 +465,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v101</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v102</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1246,7 +1246,7 @@ function teamView(d0,box0){const box=box0||$('#team');if(!box)return;const d=d0|
   const off=roster.filter(p=>{const a=planFor(d,p.id);return a&&a.off});if(off.length)h+=`<div class="sec">${esc(t_('offList'))} 🌴</div><div class="sub" style="padding:4px 2px">${off.map(p=>esc(nm(p))).join('، ')}</div>`;
   box.innerHTML=h||`<p class="sub">${esc(t_('noAssign'))}</p>`}
 /* ===== leaves page: give someone one or more days off ===== */
-async function drawLeaves(d){if(!d)return;const ed=!!meMgr;
+async function drawLeaves(d){if(!d)return;const ed=can('staff')||can('plan');
   try{const r=await db.doc('plan/leaves').get();leaves=r.exists?((r.data()||{}).items||[]):[]}catch(e){}if(view!=='week'||!d.isConnected)return;
   const t0=today(),cur=leaves.filter(l=>l.to>=t0).sort((a,b)=>a.from<b.from?-1:1),past=leaves.filter(l=>l.to<t0).sort((a,b)=>a.from<b.from?1:-1).slice(0,15);
   const nm=id=>{const p=roster.find(x=>x.id===id);return p?(p.ar||p.name):id},days=l=>Math.round((new Date(l.to)-new Date(l.from))/864e5)+1;
@@ -1418,7 +1418,7 @@ let fails=0,lockUntil=0;
 const MANAGERS=[
  {id:'moath',ar:'معاذ',title:'المدير التنفيذي',home:'idara',nav:['m_day','m_month']},
  {id:'bassam',ar:'بسام',title:'مدير الفرع',home:'idara',nav:['needs','review','staff','teamv','sheets','closing','month','reports','m_day','m_month','m_targets']},
- {id:'hamad',ar:'حمد',title:'R&D',home:'idara',nav:['m_day','m_month']},
+ {id:'hamad',ar:'حمد',title:'R&D',home:'idara',nav:['teamv','m_day','m_month']},
  {id:'turki',ar:'تركي',title:'مشرف وردية',home:'manager',staffMgr:true,nav:['review','staff','plan','needs','month','reports','staffmsg','vipmsg','sheets','closing','m_day','m_month','m_targets','act']}];
 let forcePick=false,mgrMap={},meMgr=null,pvId=null;
 /* owner: identity is a local preview choice (default تركي); others: the mapping the owner confirmed */
@@ -2398,7 +2398,7 @@ function renderDrawer(){
 function openDrawer(){renderDrawer();const d=$('#drawer');document.documentElement.classList.add('noscroll');d.hidden=false;requestAnimationFrame(()=>d.classList.add('on'))}
 function closeDrawer(){const d=$('#drawer');d.classList.remove('on');document.documentElement.classList.remove('noscroll');setTimeout(()=>{d.hidden=true},rm?0:260)}
 /* staff hub: today's staff · distribution · weekly schedule share one menu entry, with tabs on top */
-const STABS=()=>{if(!(meMgr&&isAdmin&&can('staff')))return null;const t=[['staff','🧑‍🍳','اليوم']];if(can('plan')){t.push(['plan','🔁','التوزيع'],['crew','👥','الفريق'],['week','📅','الجدول']);return t}else if(can('teamv'))t.push(['teamv','👥','التوزيع']);t.push(['week','📅','جدول الدوام']);return t};
+const STABS=()=>{if(meMgr&&isAdmin&&!can('staff')&&can('teamv'))return [['teamv','👥','توزيع اليوم'],['week','📅','جدول الدوام']];if(!(meMgr&&isAdmin&&can('staff')))return null;const t=[['staff','🧑‍🍳','اليوم']];if(can('plan')){t.push(['plan','🔁','التوزيع'],['crew','👥','الفريق'],['week','📅','الجدول']);return t}else if(can('teamv'))t.push(['teamv','👥','التوزيع']);t.push(['week','📅','جدول الدوام']);return t};
 function stabsFix(){const d=$('#dash');if(!d||d.hidden)return;const T=STABS(),on=T&&T.some(x=>x[0]===view);const ex=d.querySelector(':scope>.stabs');
   if(!on){if(ex)ex.remove();return}if(ex&&ex.dataset.v===view)return;if(ex)ex.remove();
   const bar=document.createElement('div');bar.className='stabs';bar.dataset.v=view;bar.innerHTML=T.map(([v,ic,l])=>`<button type="button" class="${v===view?'on':''}" data-st="${v}">${T.length>3?'':ic+' '}${l}</button>`).join('');
