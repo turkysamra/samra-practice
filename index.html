@@ -444,6 +444,7 @@ html.pvon body{padding-bottom:80px}
 .cdone{border-color:var(--ok)}.cdone a.btn{text-align:center;text-decoration:none}
 .chead{display:flex;align-items:center;gap:12px}.chead h2{margin:0}.chead .btn{width:auto}.cform h3,.rform h3{margin:0;font-size:16px}.cform .chips,.rform .chips{margin-top:0}
 .ctm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.tbox{display:block;min-width:0;overflow:hidden;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 10px}.tbox:focus-within{outline:2px solid var(--gold);outline-offset:1px}.ctm .tbox input{-webkit-appearance:none;appearance:none;display:block;border:0;background:none;padding:0;margin:0;outline:0;width:100%;max-width:100%;min-height:44px;text-align:center}
+.cwarn{background:var(--warnbg);border-color:transparent}.cwd{display:flex;gap:10px;padding:5px 0}.cwd span{flex:none;width:70px;color:var(--mut)}.dyt{color:var(--fg)!important}
 .clo{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.clo:last-child{border-bottom:0}.clo .clk{flex:1;min-width:0;border:0}.clo .btn{width:auto;flex:none}.clo .pill{margin-inline-start:6px}.clk span .pill{font-size:11.5px;font-style:normal}
 .lit{border-bottom:1px solid var(--line)}.lit:last-of-type{border-bottom:0}.lrow{display:flex;align-items:center;gap:4px}.lrow .lt{flex:1;min-width:0;display:flex;gap:10px;align-items:baseline;text-align:start;background:none;border:0;font:inherit;color:inherit;padding:12px 0;min-height:46px;cursor:pointer}.lrow .lt i{flex:none;font-style:normal;color:var(--mut);font-size:13px;min-width:20px}.lrow .lt span{min-width:0;overflow-wrap:anywhere}.lrow .ld{flex:none;width:46px;height:46px;border:0;background:none;font-size:17px;cursor:pointer;color:var(--bad)}
 .lit.lsec{background:var(--head);border-radius:10px;padding:0 10px;margin-top:8px;border:0}.lit.lsec .lt{font-weight:700;color:var(--brown)}.led{display:flex;flex-direction:column;gap:8px;padding:10px 0}.led .lb{display:flex;gap:6px}.led .lb .btn{flex:1;width:auto}.lit.lnew .lt span::after{content:'جديد';font-size:11px;background:var(--okbg);color:var(--ok);border-radius:6px;padding:1px 6px;margin-inline-start:6px}.ctm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}.ctm input{width:100%;min-width:0;color:var(--fg)}
@@ -464,7 +465,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v99</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v100</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1504,7 +1505,7 @@ let dashUnsub=[],subs={},staffAll={},boardDate=today(),boardMonth=today().slice(
 function openDash(){
   if(!['sheets','staff','plan','month','reports'].includes(dtab))dtab='sheets';dashOK=true;dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);
   d.innerHTML=`<div class="fade">${hello()}
-   <div class="tabs"><button data-t="sheets">القوائم</button><button data-t="staff">الموظفين</button><button data-t="plan">التغطية</button><button data-t="month">الشهر</button></div>
+   <div class="tabs"><button data-t="sheets">القوائم</button><button data-t="staff">الموظفين</button><button data-t="plan">التوزيع</button><button data-t="month">الشهر</button></div>
    <div class="datebar" id="dayBar"><button class="btn" id="dprev" aria-label="اليوم السابق">‹ السابق</button><label class="dpick"><span id="ddlbl"></span><input type="date" id="ddate" aria-label="اختر اليوم"></label><button class="btn" id="dnext" aria-label="اليوم التالي">التالي ›</button><button class="btn" id="dtoday">اليوم</button></div>
    <div class="datebar" id="monBar" hidden><button class="btn" id="mprev" aria-label="الشهر السابق">→</button><input type="month" id="dmonth"><button class="btn" id="mnext" aria-label="الشهر التالي">←</button></div>
    <div class="tiles" id="tiles"></div>
@@ -1701,88 +1702,65 @@ async function announce(b){if(!can('act'))return;if(!monthRank.length)return;b.d
   try{await db.doc('plan/award_'+boardMonth).set({month:boardMonth,winners:monthRank.map(x=>({key:x.p.key,name:x.p.name})),ts:Date.now()});toast('انعلن موظف الشهر ✓ — يطلع للموظفين في صفحتهم')}catch(e){b.disabled=false;toast('ما انحفظ')}}
 
 /* ======================= assignment editor ======================= */
-let wsel='all',pmode='day',draft=null,draftDate='',draftR=null,dirtyR=false,pendDel='',addOpen=false;
+let dayE=null;
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
 const DOWORDER=[6,0,1,2,3,4,5];
-function effectiveAll(date){const o=planD[date];if(o&&o.assign)return clone(o.assign);const out={};roster.forEach(p=>{out[p.id]=planFor(date,p.id)});return clone(out)}
 function dayLabel(d){return DOW[dowOf(d)]+' '+new Date(d+'T12:00:00').toLocaleDateString('ar-SA',{day:'numeric',month:'long'})}
-function planText(date){const A=(pmode==='day'&&draftDate===date&&draft)?draft:effectiveAll(date),P=roster;let out='توزيع الموظفين – '+dayLabel(date)+'\n';
+function planText(date){const A={},P=roster;P.forEach(p=>{const a=planFor(date,p.id);if(a)A[p.id]=a});let out='توزيع الموظفين – '+dayLabel(date)+'\n';
   for(const k of ['am','pm']){const rows=P.filter(p=>A[p.id]&&!A[p.id].off&&(A[p.id].st||[]).length&&(A[p.id].sh||'am')===k);if(!rows.length)continue;
     out+='\n'+SHIFTS[k].ar+' ('+SHIFTS[k].hours+'):\n'+rows.map(p=>'• '+(p.ar||p.name)+(p.name&&p.name!==p.ar?' ('+p.name+')':'')+': '+A[p.id].st.map(x=>roleById[x]?roleById[x].ar:x).join(' + ')+(A[p.id].tm&&A[p.id].tm!==SHDEF[k]?' ('+fmtTm(A[p.id].tm,'ar')+')':'')).join('\n')+'\n'}
   const off=P.filter(p=>A[p.id]&&A[p.id].off);if(off.length)out+='\nإجازة: '+off.map(p=>p.ar||p.name).join('، ')+'\n';return out.trim()}
-const offOpts=(v)=>`<option value="">بدون إجازة ثابتة</option>`+DOWORDER.map(d=>`<option value="${d}" ${String(v)===String(d)?'selected':''}>إجازته: ${DOW[d]}</option>`).join('');
-const tmRow=(tm,sh)=>{const [f,t]=String(tm||SHDEF[sh||'am']).split('-');return `<div class="ptm"><span>الدوام</span><input type="time" data-tf value="${esc(f)}"><span>إلى</span><input type="time" data-tt value="${esc(t)}"></div>`};
-const chipsHTML=(st,dis)=>ROLES.map(r=>`<button data-st="${r.id}" class="${(st||[]).includes(r.id)?'on':''}" ${dis?'disabled':''}>${esc(r.ar)}</button>`).join('');
-function renderPlan(){
-  const body=$('#dbody');
-  $('#dayBar').hidden=pmode!=='day';
-  const head=`<p class="sub" style="margin:0 0 10px">لتغطية أو تبديل بيوم واحد. دوام الموظف ومسماه الثابت تعدّلهم من «الفريق».</p>`;
-  const reg={};Object.values(staffAll).forEach(s=>{if(s.rid)reg[s.rid]=1});
-  if(pmode==='fixed'){
-    if(!draftR||!dirtyR)draftR=clone(roster);
-    const withSt=draftR.filter(p=>(p.st||[]).length).length;
-    $('#tiles').innerHTML=`<div class="tile"><b>${draftR.length}</b>موظف</div><div class="tile"><b style="color:var(--ok)">${withSt}</b>موزّع</div><div class="tile"><b style="color:${draftR.length-withSt?'var(--warn)':'var(--ok)'}">${draftR.length-withSt}</b>بدون مكان</div>`;
-    const wtabs=`<div class="wtabs"><button data-w="all" class="${wsel==='all'?'on':''}">كل الأيام</button>${DOWORDER.map(d=>`<button data-w="${d}" class="${String(wsel)===String(d)?'on':''}">${DOW[d]}${draftR.some(p=>p.w&&p.w[d])?' •':''}</button>`).join('')}</div>`;
-    body.innerHTML=head+wtabs+`<p class="sub" style="margin:0 0 10px">${wsel==='all'?'التوزيع الأساسي اللي يتكرر كل يوم. لو يوم معيّن يختلف (مثلاً الخميس)، اختره من فوق وعدّله — ويتكرر كل أسبوع.':'توزيع يوم '+DOW[wsel]+' — يتكرر كل '+DOW[wsel]+'. اللي ما تعدّله ياخذ التوزيع الأساسي.'}</p>`
-     +draftR.map(p=>{const W=wsel==='all'?null:Number(wsel),isOff=W!=null&&p.off!=null&&p.off!==''&&Number(p.off)===W,ov=W!=null&&p.w&&p.w[W],cur=ov||{st:p.st,sh:p.sh};
-       if(isOff)return `<div class="prow isoff" data-k="${esc(p.id)}"><div class="ph"><b>${esc(p.ar||p.name)}</b><span class="pill p-off">إجازته 🌴</span></div></div>`;
-       return `<div class="prow ${ov?'ovr':''}" data-k="${esc(p.id)}"><div class="ph"><div><b>${esc(p.ar||p.name)}</b>${p.name&&p.name!==p.ar?` <span class="sub">${esc(p.name)}</span>`:''}${reg[p.id]?'':' <span class="pill p-warn" style="font-size:10px">لم يسجّل</span>'}</div><div class="seg3"><button data-sh="am" class="${(cur.sh||'am')==='am'?'on':''}">صباحي</button><button data-sh="pm" class="${cur.sh==='pm'?'on':''}">مسائي</button></div></div>
-       ${W==null?`<div class="pline"><select data-offsel>${offOpts(p.off)}</select>${pendDel===p.id?`<span class="delc">متأكد؟ <button class="btn sm badb" data-del="yes">حذف</button><button class="btn sm" data-del="no">لا</button></span>`:`<button class="link delb" data-del="ask">🗑 حذف</button>`}</div>`:(ov?`<div class="pline"><span class="sub">مختلف عن الأساسي</span><button class="link" data-wreset="1">↺ نفس الأساسي</button></div>`:'')}
-       ${tmRow(W==null?p.tm:((ov&&ov.tm)||p.tm),cur.sh||'am')}<div class="chips">${chipsHTML(cur.st)}</div></div>`}).join('')
-     +`<div class="card stack" style="margin-top:10px;padding:12px">${addOpen?`<b>موظف جديد</b><div class="addrow"><input id="nn_ar" placeholder="الاسم بالعربي"><input id="nn_en" placeholder="Name in English" dir="ltr"></div><div class="addrow"><select id="nn_off">${offOpts('')}</select><select id="nn_sh"><option value="am">صباحي</option><option value="pm">مسائي</option></select></div><div style="display:flex;gap:8px"><button class="btn pri" data-pa="addsave">إضافة</button><button class="btn" data-pa="addcancel">إلغاء</button></div>`:`<button class="link" data-pa="add">+ إضافة موظف جديد</button>`}</div>`
-     +`<div class="psave card stack"><button class="btn pri" data-pa="savefixed" ${dirtyR?'':'disabled'}>${dirtyR?'حفظ التوزيع الثابت':'✓ التوزيع الثابت محفوظ'}</button><button class="btn" data-pa="copy">📋 نسخ توزيع اليوم للقروب</button><textarea id="ptext" readonly hidden></textarea></div>`;
-    return}
-  if(draftDate!==boardDate||!draft){draft=effectiveAll(boardDate);draftDate=boardDate}
-  const isOver=!!(planD[boardDate]&&planD[boardDate].assign);
-  const assigned=roster.filter(p=>draft[p.id]&&!draft[p.id].off&&(draft[p.id].st||[]).length).length,offs=roster.filter(p=>draft[p.id]&&draft[p.id].off).length;
-  $('#tiles').innerHTML=`<div class="tile"><b>${assigned}</b>موزّع</div><div class="tile"><b style="color:#3D6A8F">${offs}</b>إجازة</div><div class="tile"><b style="color:${roster.length-assigned-offs?'var(--warn)':'var(--ok)'}">${roster.length-assigned-offs}</b>بدون توزيع</div>`;
-  body.innerHTML=head+`<div class="card" style="padding:12px;margin-bottom:10px"><b>${esc(dayLabel(boardDate))}</b><div class="sub">${isOver?'تعديل خاص بهذا اليوم (يغطي على الثابت)':'نفس الدوام الثابت — عدّل للتغطية ثم احفظ'}</div></div>`
-   +roster.map(p=>{const a=draft[p.id]||{st:[],sh:'am'},off=!!a.off,sh=a.sh||'am';
-    return `<div class="prow ${off?'isoff':''}" data-k="${esc(p.id)}"><div class="ph"><div><b>${esc(p.ar||p.name)}</b></div><div class="seg3"><button data-sh="am" class="${!off&&sh==='am'?'on':''}">صباحي</button><button data-sh="pm" class="${!off&&sh==='pm'?'on':''}">مسائي</button><button data-off="1" class="${off?'on off':''}">إجازة</button></div></div>
-     ${off?'':tmRow(a.tm,sh)}<div class="chips">${chipsHTML(a.st,off)}</div></div>`}).join('')
-   +`<div class="psave card stack"><button class="btn pri" data-pa="day">حفظ لهذا اليوم</button>${isOver?'<button class="link" data-pa="reset">إلغاء التعديل والرجوع للثابت</button>':''}<button class="btn" data-pa="copy">📋 نسخ التوزيع للقروب</button><textarea id="ptext" readonly hidden></textarea></div>`;
-}
-async function saveRoster(list,msg){list=list.map(p=>{const r=roster.find(x=>x.id===p.id);const q={...p};if(r&&r.uid)q.uid=r.uid;else delete q.uid;return q});await db.doc('roster/list').set({people:list,ts:Date.now()});roster=clone(list);draftR=clone(list);dirtyR=false;if(msg)toast(msg)}
-async function planClick(ev){
-  const pm=ev.target.closest('[data-pm]');if(pm){pmode=pm.dataset.pm;renderPlan();return}
-  const wb=ev.target.closest('[data-w]');if(wb){wsel=wb.dataset.w;pendDel='';renderPlan();return}
-  const row=ev.target.closest('.prow'),b=ev.target.closest('button');
-  if(row&&pmode==='fixed'){const p=draftR.find(x=>x.id===row.dataset.k);if(!p)return;
-    if(b&&b.dataset.del){if(b.dataset.del==='ask'){pendDel=p.id;renderPlan()}else if(b.dataset.del==='no'){pendDel='';renderPlan()}else{const list=draftR.filter(x=>x.id!==p.id);pendDel='';try{await saveRoster(list,'انحذف '+(p.ar||p.name));renderPlan()}catch(e){toast('ما انحذف')}}return}
-    if(!b)return;
-    let tgt=p;if(wsel!=='all'){const W=Number(wsel);p.w=p.w||{};if(b.dataset.wreset){delete p.w[W];dirtyR=true;renderPlan();return}if(!p.w[W])p.w[W]={st:[...(p.st||[])],sh:p.sh||'am'};tgt=p.w[W]}
-    if(b.dataset.sh)tgt.sh=b.dataset.sh;
-    else if(b.dataset.st){const r=b.dataset.st,i=(tgt.st=tgt.st||[]).indexOf(r);if(i>=0)tgt.st.splice(i,1);else{tgt.st.push(r);const f=roleById[r].shift;if(f)tgt.sh=f}}
-    else return;
-    dirtyR=true;renderPlan();return}
-  if(row&&pmode==='day'){if(!b)return;const k=row.dataset.k,a=draft[k]=draft[k]||{st:[],sh:'am'};
-    if(b.dataset.sh){a.sh=b.dataset.sh;a.off=false}
-    else if(b.dataset.off){a.off=!a.off}
-    else if(b.dataset.st){const r=b.dataset.st,i=(a.st=a.st||[]).indexOf(r);if(i>=0)a.st.splice(i,1);else{a.st.push(r);const f=roleById[r].shift;if(f)a.sh=f}delete a.cl;a.off=false}
-    renderPlan();return}
-  const p=ev.target.closest('[data-pa]');if(!p)return;const act=p.dataset.pa;
-  if(act==='add'){addOpen=true;renderPlan();$('#nn_ar').focus();return}
-  if(act==='addcancel'){addOpen=false;renderPlan();return}
-  if(act==='addsave'){const ar=$('#nn_ar').value.trim(),en=$('#nn_en').value.trim();if(!ar&&!en)return toast('اكتب الاسم');
-    const id=((en||'p').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'p')+'-'+Date.now().toString(36).slice(-4);
-    const offv=$('#nn_off').value;const list=[...draftR,{id,name:en||ar,ar:ar||en,sh:$('#nn_sh').value,off:offv===''?null:Number(offv),st:[]}];
-    try{await saveRoster(list,'تمت الإضافة ✓ — اختر مكانه');addOpen=false;renderPlan()}catch(e){toast('ما انحفظ')}return}
-  if(act==='savefixed'){p.disabled=true;try{await saveRoster(draftR,'انحفظ التوزيع الثابت ✓ — يطلع للموظفين كل يوم');renderPlan()}catch(e){p.disabled=false;toast('ما انحفظ')}return}
-  if(act==='copy'){const txt=planText(pmode==='day'?boardDate:today());try{await navigator.clipboard.writeText(txt);toast('انسخ — الصقه في القروب ✓')}catch(e){const ta=$('#ptext');ta.hidden=false;ta.value=txt;ta.style.minHeight='180px';ta.select();toast('حدد النص وانسخه')}return}
-  p.disabled=true;
-  try{
-    if(act==='day'){const clean={};for(const [k,a] of Object.entries(draft)){if(a)clean[k]={st:a.off?[]:(a.st||[]),sh:a.sh||'am',off:!!a.off,...(a.tm?{tm:a.tm}:{}),...(a.cl&&!a.off?{cl:a.cl}:{})}}await db.doc('plan/'+boardDate).set({assign:clean,ts:Date.now()});planD[boardDate]={assign:clean};toast('انحفظ تعديل اليوم ✓')}
-    else if(act==='reset'){await db.doc('plan/'+boardDate).delete();delete planD[boardDate];toast('رجع للتوزيع الثابت')}
-    draft=effectiveAll(boardDate);draftDate=boardDate;renderPlan();
-  }catch(e){toast('ما انحفظ — جرب مرة ثانية')}finally{p.disabled=false}
-}
-// working hours (change event)
-document.addEventListener('change',e=>{const inp=e.target.closest('[data-tf],[data-tt]');if(!inp)return;const row=inp.closest('.prow');if(!row)return;
-  const f=row.querySelector('[data-tf]').value,t=row.querySelector('[data-tt]').value;if(!toMin(f)&&toMin(f)!==0||toMin(t)==null)return;const tm=f+'-'+t;
-  if(pmode==='fixed'){const p=draftR&&draftR.find(x=>x.id===row.dataset.k);if(!p)return;if(wsel==='all')p.tm=tm;else{const W=Number(wsel);p.w=p.w||{};if(!p.w[W])p.w[W]={st:[...(p.st||[])],sh:p.sh||'am'};p.w[W].tm=tm}dirtyR=true;renderPlan()}
-  else if(draft){const k=row.dataset.k;draft[k]=draft[k]||{st:[],sh:'am'};draft[k].tm=tm}});
-// offday select (change event)
-document.addEventListener('change',e=>{const s=e.target.closest('[data-offsel]');if(!s||pmode!=='fixed')return;const row=s.closest('.prow'),p=draftR&&draftR.find(x=>x.id===row.dataset.k);if(!p)return;p.off=s.value===''?null:Number(s.value);dirtyR=true;renderPlan()});
+/* one day's distribution: everybody by shift, tap one person to change that day only */
+const dayNorm=a=>a?JSON.stringify([a.off?[]:[...(a.st||[])].sort(),!!a.off,a.off?'':(a.sh||'am'),a.off?'':(a.tm||SHDEF[a.sh||'am']),a.off?[]:[...(a.cl||stSheets(a.st))].sort()]):'';
+const dayOf=(id,date)=>{const a=planFor0(date,id);return a?clone(a):null};
+const daySheets=a=>(a.cl||stSheets(a.st)).filter(x=>byId[x]&&!byId[x].del);
+/* read the newest copy, change one person, and drop the day copy when it is back to the usual schedule */
+async function dayWrite(date,id,val){const ref=db.doc('plan/'+date),r=await ref.get(),D=r.exists?clone(r.data()):{},had=!!D.assign,A=had?D.assign:{};
+  if(!had)roster.forEach(p=>{A[p.id]=fixedOf(p,date)});
+  const p=rosterById()[id];A[id]=val?{st:val.off?[]:(val.st||[]),sh:val.sh||'am',off:!!val.off,...(val.tm?{tm:val.tm}:{}),...(val.cl&&!val.off?{cl:val.cl}:{})}:fixedOf(p,date);
+  if(roster.every(q=>dayNorm(A[q.id])===dayNorm(fixedOf(q,date)))){if(r.exists)await ref.delete();delete planD[date];return}
+  D.assign=A;D.ts=Date.now();await ref.set(D);ingestPlan(date,D)}
+function renderPlan(force){const body=$('#dbody');if(!body)return;$('#dayBar').hidden=false;
+  if(dayE&&dayE.date!==boardDate)dayE=null;
+  if(dayE&&!force&&$('#dyForm'))return; /* live updates never wipe what he is choosing */
+  $('#tiles').innerHTML='';body.innerHTML=dayE?dayForm():dayList()}
+function dayList(){const t=boardDate,isT=t===today(),G={am:[],pm:[],off:[],no:[]};
+  roster.forEach(p=>{const a=planFor(t,p.id);(!a||(!a.off&&!(a.st||[]).length)?G.no:a.off?G.off:G[a.sh==='pm'?'pm':'am']).push([p,a])});
+  const row=([p,a])=>{const L=onLeave(t,p.id),on=a&&!a.off,ch=!L&&dayNorm(dayOf(p.id,t))!==dayNorm(fixedOf(p,t)),cl=on?daySheets(a):[];
+    return `<button type="button" class="crow" data-dyo="${esc(p.id)}"><span class="cav">${esc((p.ar||p.name||'؟').trim().slice(0,1))}</span><span class="cin"><b>${esc(p.ar||p.name)}</b>${on?`<small class="dyt">${esc((a.st||[]).map(x=>roleById[x]?roleById[x].ar:x).join(' + ')||'بدون مسمى')}</small><small>${esc(fmtTm(a.tm||SHDEF[a.sh||'am'],'ar'))}</small><small>📝 ${esc(cl.map(x=>byId[x].ar).join('، ')||'بدون تشيك ليست')}</small>`:`<small>${L?'إجازة لين '+esc(dayLabel(L.to)):a&&a.off?'ما يداوم':'ما عليه شي'}</small>`}</span>${ch?'<span class="pill p-warn">معدّل</span>':''}<span class="cgo">‹</span></button>`};
+  const g=(k,h)=>G[k].length?`<div class="cgh">${h}<span>${G[k].length}</span></div><div class="card cbox">${G[k].map(row).join('')}</div>`:'';
+  return `<div class="stack"><p class="sub" style="margin:0">اضغط على الموظف وغيّر مكانه أو وقته ${isT?'اليوم':'يوم '+esc(DOW[dowOf(t)])} بس. باقي الأيام ما تتغير.</p>${g('am','☀️ الصباح')}${g('pm','🌙 المساء')}${g('no','⚠️ بدون مكان')}${g('off','🌴 ما يداومون')}
+   <button type="button" class="btn" data-dycopy="1">📋 نسخ التوزيع للقروب</button><textarea id="ptext" readonly hidden></textarea></div>`}
+function dayForm(){const E=dayE,p=rosterById()[E.id],a=E.a,dn=E.date===today()?'اليوم':'يوم '+DOW[dowOf(E.date)],L=onLeave(E.date,E.id),nm=esc(p.ar||p.name);
+  const back=`<div class="chead"><button type="button" class="btn sm" data-dyback="1">→ رجوع</button><h2>${nm}</h2><span class="sub">${esc(dayLabel(E.date))}</span></div>`;
+  if(L)return `<div class="stack cform" id="dyForm">${back}<div class="card stack"><b>🌴 عنده إجازة لين ${esc(dayLabel(L.to))}</b><p class="sub" style="margin:0">عشان توزعه، ألغِ إجازته من «الجدول» أول.</p><button type="button" class="btn" data-dygo="week">فتح الجدول</button></div></div>`;
+  const [x,y]=String(a.tm||SHDEF[a.sh||'am']).split('-'),def=stSheets(a.st),cur=a.cl||def,rec=pickable().filter(s=>def.includes(s.id)||cur.includes(s.id)),oth=pickable().filter(s=>!rec.includes(s)),fx=fixedOf(p,E.date);
+  return `<div class="stack cform" id="dyForm">${back}
+   <div class="card stack"><h3>دوامه ${esc(dn)}</h3><div class="chips"><button type="button" data-dysh="am" class="${!a.off&&(a.sh||'am')==='am'?'on':''}">☀️ صباح</button><button type="button" data-dysh="pm" class="${!a.off&&a.sh==='pm'?'on':''}">🌙 مساء</button><button type="button" data-dyoff="1" class="${a.off?'on':''}">🌴 ما يداوم</button></div>
+    ${a.off?'':`<div class="ctm"><label>من<span class="tbox"><input type="time" data-dytf value="${esc(x)}"></span></label><label>إلى<span class="tbox"><input type="time" data-dytt value="${esc(y)}"></span></label></div>`}</div>
+   ${a.off?'':`<div class="card stack"><h3>وش يمسك ${esc(dn)}؟</h3><div class="chips">${ROLES.map(r=>`<button type="button" data-dyr="${esc(r.id)}" class="${(a.st||[]).includes(r.id)?'on':''}">${esc(r.ar)}</button>`).join('')}</div></div>
+   <div class="card stack"><h3>التشيك ليست</h3>${rec.length?`<div>${rec.map(s=>clRow(s,cur.includes(s.id),'data-dycl',p.own&&p.own[s.id])).join('')}</div>`:'<p class="sub" style="margin:0">ما عليه قائمة. تقدر تختار له من تحت.</p>'}<details class="cmore" ${E.more?'open':''}><summary data-dymore="1">قوائم ثانية (${oth.length})</summary>${oth.map(s=>clRow(s,false,'data-dycl')).join('')}</details></div>`}
+   <div class="err" id="dy_e"></div><button type="button" class="btn pri" data-dysave="1">حفظ ${esc(dn==='اليوم'?'لليوم':'ل'+dn)} بس</button>
+   ${dayNorm(a)!==dayNorm(fx)?'<button type="button" class="btn" data-dyfix="1">↺ رجّعه لدوامه المعتاد</button>':''}
+   <button type="button" class="link" data-dyall="1">أبي أغيّر دوامه لكل الأيام ←</button></div>`}
+async function saveRoster(list,msg){list=list.map(p=>{const r=roster.find(x=>x.id===p.id);const q={...p};if(r&&r.uid)q.uid=r.uid;else delete q.uid;return q});await db.doc('roster/list').set({people:list,ts:Date.now()});roster=clone(list);if(msg)toast(msg)}
+async function planClick(ev){const b=ev.target.closest('button,summary');if(!b)return;const D=b.dataset,E=dayE,a=E&&E.a,dr=()=>renderPlan(true);
+  if(D.dyo){const p=rosterById()[D.dyo];if(!p)return;E0=scrollY;const v=dayOf(p.id,boardDate)||{st:[],sh:p.sh||'am'};dayE={id:p.id,date:boardDate,a:v,o:dayNorm(v)};if(v.off){v.st=[...((p.st)||[])]}dr();scrollTo(0,0);return}
+  if(D.dycopy){const txt=planText(boardDate);try{await navigator.clipboard.writeText(txt);toast('انسخ — الصقه في القروب ✓')}catch(e){const ta=$('#ptext');ta.hidden=false;ta.value=txt;ta.style.minHeight='180px';ta.select();toast('حدد النص وانسخه')}return}
+  if(!E)return;
+  if(D.dyback){if(dayNorm(a)!==E.o&&!E.lv&&!onLeave(E.date,E.id)){E.lv=1;toast('ما حفظت التعديل — اضغط رجوع مرة ثانية');return}dayE=null;dr();scrollTo(0,E0);return}
+  if(D.dygo){dayE=null;go(D.dygo);return}
+  if(D.dyall){const o=rosterById()[E.id];dayE=null;go('crew');setTimeout(()=>{const x=$(`[data-copen="${o.id}"]`);if(x)x.click()},60);return}
+  if(D.dysh){const w=a.sh||'am';a.off=false;if(D.dysh!==w||!a.tm){a.sh=D.dysh;a.tm=SHDEF[D.dysh]}dr();return}
+  if(D.dyoff){a.off=!a.off;dr();return}
+  if(D.dyr){a.st=a.st||[];const i=a.st.indexOf(D.dyr);i>=0?a.st.splice(i,1):a.st.push(D.dyr);delete a.cl;dr();return}
+  if(D.dymore){E.more=!b.parentElement.open;return}
+  if(D.dyfix||D.dysave){const er=$('#dy_e');if(D.dysave&&!a.off&&!(a.st||[]).length){er.textContent='اختر وش يمسك، أو اختر «ما يداوم»';return}
+    b.disabled=true;try{await dayWrite(E.date,E.id,D.dyfix?null:a);dayE=null;dr();scrollTo(0,E0);toast(D.dyfix?'رجع لدوامه المعتاد ✓':'انحفظ ✓ — يطلع له الحين')}catch(x){b.disabled=false;er.textContent='ما انحفظ — تأكد من النت وجرب مرة ثانية'}}}
+let E0=0;
+document.addEventListener('change',e=>{const x=e.target;if(!dayE||!x.closest||!x.closest('#dyForm'))return;const a=dayE.a;
+  if(x.dataset.dytf!=null||x.dataset.dytt!=null){const f=$('[data-dytf]').value,t=$('[data-dytt]').value;if(toMin(f)==null||toMin(t)==null)return;a.tm=f+'-'+t;a.sh=shByTm(a.tm);renderPlan(true);return}
+  if(x.dataset.dycl){const def=stSheets(a.st),S=new Set(a.cl||def);x.checked?S.add(x.dataset.dycl):S.delete(x.dataset.dycl);a.cl=[...S];if(sameL(a.cl,def))delete a.cl;renderPlan(true)}});
 
 /* ======================= management dashboard (#idara) ======================= */
 function salesOf(e){if(!e||!e.slots)return null;const s=byId.avg,idxs=visIdx(s,e.shift);let o=null,v=null,a=null;for(const i of idxs){const x=e.slots[i];if(!x)continue;if(num(x.o)!=null)o=num(x.o);if(num(x.s)!=null)v=num(x.s);if(num(x.a)!=null)a=num(x.a)}return o==null&&v==null&&a==null?null:{o:o||0,s:v||0,a}}
@@ -2284,6 +2262,7 @@ function crewForm(){const C=crew,p=C.p,wd=C.day,W=wd!=null,ov=W?(p.w||{})[wd]:nu
    <div class="card stack"><h3>الاسم</h3><div class="ctm"><label>بالعربي<input data-cf="ar" value="${esc(p.ar||'')}" maxlength="30"></label><label>English<input data-cf="name" dir="ltr" value="${esc(p.name||'')}" maxlength="30"></label></div></div>
    <div class="card stack"><h3>المسمى الوظيفي</h3>${roles(p,'crole')}
     ${C.addR?`<div class="cnewr"><input id="cr_n" placeholder="مثلاً: شيف حلويات" maxlength="40"><button type="button" class="btn sm pri" data-cradd="1">إضافة</button><button type="button" class="btn sm" data-crno="1">إلغاء</button></div>`:'<button type="button" class="link clink" data-crnew="1">＋ مسمى مو موجود بالقائمة</button>'}</div>
+   ${(()=>{const X=DOWORDER.filter(x=>(p.w||{})[x]&&!off(x)&&!sameL(p.w[x].st,p.st));return X.length?`<div class="card stack cwarn"><b>⚠️ مسماه مو واحد كل الأيام</b><div>${X.map(x=>`<div class="cwd"><span>${DOW[x]}</span><b>${esc((p.w[x].st||[]).map(z=>roleById[z]?roleById[z].ar:z).join(' + ')||'بدون مسمى')}</b></div>`).join('')}</div><p class="sub" style="margin:0">المسمى اللي فوق ما يشمل هالأيام.</p><button type="button" class="btn sm" data-cunify="1">خل المسمى اللي فوق لكل الأيام</button></div>`:''})()}
    <div class="card stack"><h3>التشيك ليست</h3>${!(p.st||[]).length?'<p class="sub" style="margin:0">اختر المسمى أول، وتطلع لك قوائمه هنا.</p>':`<p class="sub" style="margin:0">${def.length?'هذي قوائم المسمى. وتقدر تفتح «البنود» وتغيّرها له هو بس.':'المسمى هذا ما له قوائم. اختر له من تحت، أو خله بدون.'}</p>
     <div>${rec.map(s=>{const on=cur.includes(s.id),o=p.own&&p.own[s.id],ed=EDITABLE.includes(s.id);return `<div class="clo">${clRow(s,on,'data-ccl',o)}${on&&ed?`<button type="button" class="btn sm" data-lopen="${esc(s.id)}">البنود ✏️</button>`:''}</div>`}).join('')}</div>${oth.length?`<details class="cmore" ${rec.length&&!C.more?'':'open'}><summary data-cmore="1">قوائم ثانية (${oth.length})</summary>${oth.map(s=>clRow(s,false,'data-ccl')).join('')}</details>`:''}
     ${diff&&one?`<label class="clk csave"><input type="checkbox" data-csv="1" ${C.saveRole?'checked':''}><span>خلها أساسية لكل «${esc(one.ar)}»</span></label>`:''}`}</div>
@@ -2349,12 +2328,13 @@ async function crewClick(e){if(view!=='crew')return;const b=e.target.closest('bu
   if(D.coff!=null){p.off=D.coff===''?null:Number(D.coff);if(C.day!=null&&Number(C.day)===p.off)C.day=null;drawCrew();return}
   if(D.cday!=null){C.day=C.day===Number(D.cday)?null:Number(D.cday);drawCrew();return}
   if(D.cdmk){p.w=p.w||{};p.w[C.day]={st:[...p.st],sh:p.sh||'am',tm:p.tm||PRE[p.sh||'am'],...(p.cl?{cl:[...p.cl]}:{})};drawCrew();return}
+  if(D.cunify){Object.entries(p.w||{}).forEach(([k,w])=>{if(!w)return;w.st=[...p.st];if(p.cl)w.cl=[...p.cl];else delete w.cl;if((w.tm||p.tm||'')===(p.tm||'')&&(w.sh||'am')===(p.sh||'am'))delete p.w[k]});if(!Object.keys(p.w).length)delete p.w;C.uni=1;drawCrew();toast('صار واحد لكل الأيام — اضغط حفظ');return}
   if(D.cdrs){delete p.w[C.day];drawCrew();return}
   if(D.cdrole){const T=p.w[C.day];T.st=T.st||[];const i=T.st.indexOf(D.cdrole);i>=0?T.st.splice(i,1):T.st.push(D.cdrole);delete T.cl;drawCrew();return}
   if(D.cdel){if(!C.del){C.del=true;b.textContent='متأكد؟ اضغط مرة ثانية للحذف';return}b.disabled=true;try{await crewWrite(L=>L.filter(x=>x.id!==C.orig.id));toast('انحذف '+(C.orig.ar||C.orig.name));crew=null;drawCrew();scrollTo(0,0)}catch(x){b.disabled=false;toast('ما انحذف — جرب مرة ثانية')}return}
   if(D.csavep)crewSave(b)}
 /* read the newest roster first, change one person, keep account links */
-async function crewWrite(fn){const r=await db.doc('roster/list').get(),L=fn(clone(r.exists?(r.data().people||[]):[]));await db.doc('roster/list').set({people:L,ts:Date.now()});roster=clone(L);draftR=clone(L);dirtyR=false;draft=null}
+async function crewWrite(fn){const r=await db.doc('roster/list').get(),L=fn(clone(r.exists?(r.data().people||[]):[]));await db.doc('roster/list').set({people:L,ts:Date.now()});roster=clone(L)}
 async function crewSave(b){const C=crew,p=clone(C.p),er=$('#c_e');er.textContent='';p.ar=String(p.ar||'').trim();p.name=String(p.name||'').trim();if(!p.ar)p.ar=p.name;if(!p.name)p.name=p.ar;
   if(!p.ar){er.textContent='اكتب الاسم';return}if(!(p.st||[]).length){er.textContent='اختر المسمى الوظيفي';return}
   if(roster.some(x=>x.id!==(C.orig||{}).id&&(x.ar||x.name).trim()===p.ar)&&!C.dup){C.dup=true;er.textContent='فيه موظف بنفس الاسم — اضغط حفظ مرة ثانية إذا متأكد';return}
@@ -2372,7 +2352,7 @@ async function crewSave(b){const C=crew,p=clone(C.p),er=$('#c_e');er.textContent
     let cov=false;
     try{const ds=[0,1,2,3,4,5,6,7].map(n=>addDays(today(),n));await Promise.all(ds.map(async dt=>{const r=await db.doc('plan/'+dt).get();if(!r.exists)return;const D=r.data()||{};if(!D.assign)return;const cur=D.assign[p.id],o=old&&fixedOf(old,dt);
       if(cur&&!(o&&sameL(cur.st,o.off?[]:o.st)&&(cur.sh||'am')===o.sh&&!!cur.off===!!o.off&&(cur.tm||'')===(o.tm||''))){if(dt===today())cov=true;return}D.assign[p.id]=fixedOf(p,dt);await db.doc('plan/'+dt).set(D);ingestPlan(dt,D)}))}catch(x){}
-    toast(C.isNew?'انضاف ✓':cov?'انحفظ ✓ — بس اليوم له تغطية خاصة، عدّلها من «تغطية»':'انحفظ ✓ — يطلع له الحين');crewDone=C.isNew?p:null;crew=null;drawCrew();scrollTo(0,0)
+    toast(C.isNew?'انضاف ✓':cov?'انحفظ ✓ — بس اليوم له توزيع خاص، تعدّله من «التوزيع»':'انحفظ ✓ — يطلع له الحين');crewDone=C.isNew?p:null;crew=null;drawCrew();scrollTo(0,0)
   }catch(x){b.disabled=false;er.textContent='ما انحفظ — تأكد من النت وجرب مرة ثانية'}}
 
 /* ======================= titles + checklists page ======================= */
@@ -2396,7 +2376,7 @@ const shTabs=()=>`<div class="seg2 shtabs"><button type="button" data-sht="roles
 
 /* ======================= app shell: ☰ menu ======================= */
 const isOwnerF=()=>ownerFlag;
-const ADMIN_NAV=[['شغل اليوم',[['review','✅','مراجعة القوائم'],['closing','🧾','إقفال الكاشير'],['reports','📋','التقارير اليومية'],['needs','🧰','احتياجات الفرع']]],['الفريق',[['staff','👥','الموظفين'],['plan','🗓️','الفريق والتغطية'],['teamv','👥','توزيع الموظفين'],['sheets','📝','المسميات والتشيك ليست'],['month','🏆','ملخص الموظفين الشهري']]],['الرسائل',[['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين']]],['الأرقام',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
+const ADMIN_NAV=[['شغل اليوم',[['review','✅','مراجعة القوائم'],['closing','🧾','إقفال الكاشير'],['reports','📋','التقارير اليومية'],['needs','🧰','احتياجات الفرع']]],['الفريق',[['staff','👥','الموظفين'],['plan','🗓️','الفريق والتوزيع'],['teamv','👥','توزيع الموظفين'],['sheets','📝','المسميات والتشيك ليست'],['month','🏆','ملخص الموظفين الشهري']]],['الرسائل',[['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين']]],['الأرقام',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
 const TITLES={leaves:'الإجازات',needs:'احتياجات الفرع',teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'المسميات والتشيك ليست',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين',plan:'الموظفين',crew:'الموظفين',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
 let view='home';
 function setTitle(){const t=$('#tbTitle');if(!t)return;t.textContent=TITLES[view]||({week:t_('weekSched'),home:t_('home'),checklist:t_('myChecklist'),team:t_('team'),me:t_('myDetails')}[view])||''}
@@ -2413,7 +2393,7 @@ function renderDrawer(){
 function openDrawer(){renderDrawer();const d=$('#drawer');document.documentElement.classList.add('noscroll');d.hidden=false;requestAnimationFrame(()=>d.classList.add('on'))}
 function closeDrawer(){const d=$('#drawer');d.classList.remove('on');document.documentElement.classList.remove('noscroll');setTimeout(()=>{d.hidden=true},rm?0:260)}
 /* staff hub: today's staff · distribution · weekly schedule share one menu entry, with tabs on top */
-const STABS=()=>{if(!(meMgr&&isAdmin&&can('staff')))return null;const t=[['staff','🧑‍🍳','اليوم']];if(can('plan')){t.push(['crew','👥','الفريق'],['week','📅','الجدول'],['plan','🔁','تغطية']);return t}else if(can('teamv'))t.push(['teamv','👥','التوزيع']);t.push(['week','📅','جدول الدوام']);return t};
+const STABS=()=>{if(!(meMgr&&isAdmin&&can('staff')))return null;const t=[['staff','🧑‍🍳','اليوم']];if(can('plan')){t.push(['plan','🔁','التوزيع'],['crew','👥','الفريق'],['week','📅','الجدول']);return t}else if(can('teamv'))t.push(['teamv','👥','التوزيع']);t.push(['week','📅','جدول الدوام']);return t};
 function stabsFix(){const d=$('#dash');if(!d||d.hidden)return;const T=STABS(),on=T&&T.some(x=>x[0]===view);const ex=d.querySelector(':scope>.stabs');
   if(!on){if(ex)ex.remove();return}if(ex&&ex.dataset.v===view)return;if(ex)ex.remove();
   const bar=document.createElement('div');bar.className='stabs';bar.dataset.v=view;bar.innerHTML=T.map(([v,ic,l])=>`<button type="button" class="${v===view?'on':''}" data-st="${v}">${T.length>3?'':ic+' '}${l}</button>`).join('');
