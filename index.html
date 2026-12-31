@@ -443,7 +443,10 @@ html.pvon body{padding-bottom:80px}
 .cav{flex:none;width:40px;height:40px;border-radius:50%;background:var(--head);color:var(--brown);display:grid;place-items:center;font-weight:700}.cin{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.5}.cin small{color:var(--mut);font-size:12.5px}.cgo{color:var(--mut);font-size:20px}
 .cdone{border-color:var(--ok)}.cdone a.btn{text-align:center;text-decoration:none}
 .chead{display:flex;align-items:center;gap:12px}.chead h2{margin:0}.chead .btn{width:auto}.cform h3,.rform h3{margin:0;font-size:16px}.cform .chips,.rform .chips{margin-top:0}
-.ctm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}.ctm input{width:100%;min-width:0;color:var(--fg)}
+.ctm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.tbox{display:block;min-width:0;overflow:hidden;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 10px}.tbox:focus-within{outline:2px solid var(--gold);outline-offset:1px}.ctm .tbox input{-webkit-appearance:none;appearance:none;display:block;border:0;background:none;padding:0;margin:0;outline:0;width:100%;max-width:100%;min-height:44px;text-align:center}
+.clo{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.clo:last-child{border-bottom:0}.clo .clk{flex:1;min-width:0;border:0}.clo .btn{width:auto;flex:none}.clo .pill{margin-inline-start:6px}.clk span .pill{font-size:11.5px;font-style:normal}
+.lit{border-bottom:1px solid var(--line)}.lit:last-of-type{border-bottom:0}.lrow{display:flex;align-items:center;gap:4px}.lrow .lt{flex:1;min-width:0;display:flex;gap:10px;align-items:baseline;text-align:start;background:none;border:0;font:inherit;color:inherit;padding:12px 0;min-height:46px;cursor:pointer}.lrow .lt i{flex:none;font-style:normal;color:var(--mut);font-size:13px;min-width:20px}.lrow .lt span{min-width:0;overflow-wrap:anywhere}.lrow .ld{flex:none;width:46px;height:46px;border:0;background:none;font-size:17px;cursor:pointer;color:var(--bad)}
+.lit.lsec{background:var(--head);border-radius:10px;padding:0 10px;margin-top:8px;border:0}.lit.lsec .lt{font-weight:700;color:var(--brown)}.led{display:flex;flex-direction:column;gap:8px;padding:10px 0}.led .lb{display:flex;gap:6px}.led .lb .btn{flex:1;width:auto}.lit.lnew .lt span::after{content:'جديد';font-size:11px;background:var(--okbg);color:var(--ok);border-radius:6px;padding:1px 6px;margin-inline-start:6px}.ctm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}.ctm input{width:100%;min-width:0;color:var(--fg)}
 .clk{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.clk:last-child{border-bottom:0}.clk input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--gold)}.clk span{flex:1}.clk small{color:var(--mut)}.csave{background:var(--soft);border-radius:10px;padding:10px;border:0}
 .cmore summary,.cdays summary{cursor:pointer;color:var(--brown);padding:6px 0;list-style:none}.cmore summary::-webkit-details-marker,.cdays summary::-webkit-details-marker{display:none}.cdays summary{display:flex;justify-content:space-between;gap:10px;color:inherit;padding:0}.cdays summary small{color:var(--mut)}.cdays:not([open]){gap:0}
 .clink{align-self:flex-start;padding:4px 0;color:var(--brown)}.cnewr{display:flex;gap:6px}.cnewr input{flex:1;min-width:0}.cnewr .btn{width:auto}
@@ -461,7 +464,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v98</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v99</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -925,6 +928,9 @@ function unpackDoc(d){const o={};for(const [k,v] of Object.entries(d||{}))o[k]=k
 const today=()=>ymd(riyadh(Date.now()-3*3600e3));
 const shiftDay=(d,k)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+k);return ymd(t)};
 const hm=(ts,l)=>new Date(ts).toLocaleTimeString(l||'ar-SA',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'});
+const ownOf=(k,id)=>{const p=k&&roster.find(x=>x.id===k),o=p&&p.own&&p.own[id];return Array.isArray(o)&&o.some(x=>x&&x.e!=='#')&&EDITABLE.includes(id)?o:null};
+const ownRows=o=>o.map(x=>[String(x.e||x.a||''),String(x.a||x.e||''),x.p||null]);
+const mySheet=id=>{const o=ownOf(myKey,id);return o?{...byId[id],items:ownRows(o)}:byId[id]};
 const real=s=>s.items.filter(it=>it[0]!=='#').length;
 const first=n=>(n||'').trim().split(/\s+/)[0]||'';
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1080,8 +1086,10 @@ const myAssign=()=>myKey?planFor(today(),myKey):null;
 const mySheets=()=>needFor(today(),myKey,staff);
 const myShift=()=>shiftFor(today(),myKey,staff);
 let shownSheets='';
+const lockCalc=(a,list,sh)=>{const st0=a&&!a.off&&list.length?startMin(a.tm||SHDEF[a.sh||sh||'am']):null;return st0!=null&&!window.__NOLOCK&&nowWorkMin()<st0-15&&!list.some(id=>mine[key(id)])?st0-15:null};
+const taskKey=()=>{const a=myAssign(),L=mySheets(),sh=myShift();return L.join(',')+'|'+sh+'|'+JSON.stringify(a||{})+'|'+lockCalc(a,L,sh)+'|'+JSON.stringify(L.map(id=>ownOf(myKey,id)))};
 function watchPlan(){
-  const chk=()=>{const ap=approval();const k=ap!=='ok'?'ap:'+ap:mySheets().join(',')+'|'+myShift()+'|'+JSON.stringify(myAssign()||{});if(k!==shownSheets&&!$('#reg')){greet();tasks()}else teamView()};
+  const chk=()=>{const ap=approval();const k=ap!=='ok'?'ap:'+ap:taskKey();if(k!==shownSheets&&!$('#reg')){greet();tasks()}else teamView()};
   try{db.doc('roster/list').onSnapshot(s=>{roster=s.exists?(s.data().people||[]):[];chk()},()=>{})}catch(e){}
   const subDay=()=>{try{if(dayUnsub)dayUnsub();if(msgUnsub)msgUnsub();const d=today();dayUnsub=db.doc('plan/'+d).onSnapshot(s=>{if(s.exists)ingestPlan(d,s.data());else delete planD[d];chk()},()=>{});msgUnsub=db.doc('plan/msg_'+d).onSnapshot(s=>{staffMsg=s.exists?s.data():null;showMsg()},()=>{})}catch(e){}};
   try{db.doc('vip/'+uid).onSnapshot(s=>{vipMsg=s.exists?s.data():null;showVip()},()=>{})}catch(e){}
@@ -1204,9 +1212,8 @@ function tasks(){
     $('#main').innerHTML=`<div class="card rv in" style="text-align:center"><div style="font-size:40px">${ap==='taken'?'⚠️':'⏳'}</div><p style="margin:8px 0">${esc(t_(ap==='taken'?'takenName':'pendingApp'))}</p>${ap==='taken'||ap==='none'?`<button class="btn" id="repick">${esc(t_('editMe'))}</button>`:''}</div>`;
     if($('#repick'))$('#repick').onclick=()=>register(true);return}
   const sh=myShift(),a=myAssign(),list=mySheets();
-  const st0=a&&!a.off&&list.length?startMin(a.tm||SHDEF[a.sh||sh||'am']):null;
-  lockAt=st0!=null&&!window.__NOLOCK&&nowWorkMin()<st0-15&&!list.some(id=>mine[key(id)])?st0-15:null;
-  shownSheets=list.join(',')+'|'+sh+'|'+JSON.stringify(a||{})+'|'+lockAt;
+  lockAt=lockCalc(a,list,sh);
+  shownSheets=taskKey();
   const d=riyadh(Date.now()-3*3600e3).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
   const chip=a&&a.off||!(list.length||(a&&(a.st||[]).length))?'':`<span class="shiftchip">${esc(shiftName(sh))} · ${esc(hoursOf(a,sh,lang))}</span>`;
   $('#main').innerHTML=`<div class="stack">${dnavHTML()}
@@ -1354,7 +1361,9 @@ function form(id){form0(id);lockForm(id)}
 function form0(id){
   if(byId[id].type==='avg')return avgForm(id,document.getElementById('in_'+id),mine[key(id)]||{});
   if(byId[id].type==='report')return reportForm(id,document.getElementById('in_'+id),mine[key(id)]||{});
-  const s=byId[id],sh=myShift(),prev=mine[key(id)]||{},pc=prev.checks||{},pv=prev.vals||{},px=prev.xs||{};let n=0;
+  const s=mySheet(id),sh=myShift(),prev=mine[key(id)]||{};let pc=prev.checks||{},pv=prev.vals||{},px=prev.xs||{},n=0;
+  /* the list changed after he sent it: put every tick back on its own line, not on the same number */
+  if(Array.isArray(prev.lab)&&!s.auto&&prev.lab.join('\n')!==s.items.map(it=>it[0]==='#'?'#':it[1]).join('\n')){const at={};s.items.forEach((it,i)=>{if(it[0]!=='#'&&at[it[1]]==null)at[it[1]]=i});const mv=o=>{const q={};Object.keys(o).forEach(i=>{const j=at[prev.lab[i]];if(j!=null)q[j]=o[i]});return q};pc=mv(pc);pv=mv(pv);px=mv(px)}
   const box=document.getElementById('in_'+id);
   box.innerHTML=`<div class="prog"><i id="pg_${id}"></i></div>`+s.items.map((it,i)=>{if(it[0]==='#')return `<div class="sec">${esc(secName(it[1]))}</div>`;if(!inShift(it,sh))return '';n++;
     const tx=itemText(s,it),main=Array.isArray(tx)?tx[0]:tx,sub=Array.isArray(tx)?tx[1]:'';
@@ -1374,7 +1383,7 @@ let saving=false,pendSave=null,pendSend=null;
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 async function save(id,box,silent){
   if(saving){if(silent)pendSave=[id,box];else{pendSend=[id,box];const bb=box.querySelector('[data-send]');if(bb)bb.disabled=true}return}saving=true;
-  const s=byId[id],sh=myShift(),b=box.querySelector('[data-send]'),er=box.querySelector('[data-err]');if(!silent)b.disabled=true;er.textContent='';
+  const s=mySheet(id),sh=myShift(),b=box.querySelector('[data-send]'),er=box.querySelector('[data-err]');if(!silent)b.disabled=true;er.textContent='';
   const checks={},vals={};let slots=null;
   if(s.type==='avg'){slots=readSlots(box);avgBk(key(id),slots);
     /* keep hours saved from another device / an older open page: the form only replaces the hours it knows about */
@@ -1608,7 +1617,8 @@ function renderDash(){
         if(!asg.length)return null;
         return {cat:isToday&&!asg.some(started_)?'later':'miss',late:lateU,h:`<div class="row ${isToday&&!lateU?'':'miss'}"><div class="t"><b>${esc(s.ar)}</b><small>${asg.length?asg.map(p=>{const sh=shiftFor(boardDate,p.key,p.s);if(!timed(s.id))return esc(first(p.name));const tm_=tmFor(boardDate,p.key),lt=Date.now()>dueTs(boardDate,sh,s.id,tm_);return esc(first(p.name))+' <span class="dlx '+(lt?'bad':'')+'">('+esc((SHIFTS[sh]||SHIFTS.am).short)+' · '+esc(dlAr(sh,s.id,tm_))+(lt?' ⏰':'')+')</span>'}).join('، '):esc(s.en)}</small></div><span class="pill ${lateU?'p-bad':isToday?'p-warn':'p-bad'}">${lateU?'⏰ متأخر – لم تُرسل':isToday?'بانتظار':'لم تُرسل'}</span></div>`}}
       const miss_=Pf.filter(p=>needFor(boardDate,p.key,p.s).includes(s.id)&&!es.some(e=>e.by===p.uid));
-      let merged={},tot=real(s);es.forEach(e=>Object.keys(e.checks||{}).forEach(i=>merged[i]=true));const done=Object.keys(merged).length;
+      let merged={},tot=real(s);es.forEach(e=>Object.keys(e.checks||{}).forEach(i=>merged[i]=true));let done=Object.keys(merged).length;
+      {const bl=s.items.map(it=>it[0]==='#'?'#':it[1]).join('\n');if(es.some(e=>Array.isArray(e.lab)&&e.lab.join('\n')!==bl)){done=es.reduce((n,e)=>n+(e.done||0),0);tot=es.reduce((n,e)=>n+(e.total||0),0)}}
       const last=Math.max(...es.map(e=>e.ts));
       const sts=es.map(e=>{const x=rstate(e,e.review);return x==='approved1'&&!myTurn(e)?'approved':x==='approved1'?'pending':x});const agg=sts.includes('followup')?'followup':sts.every(x=>x==='approved'||x==='self')?'approved':sts.includes('resubmitted')?'resubmitted':'pending';
       const per=es.map(e=>{const sh=SHIFTS[e.shift]?' · '+SHIFTS[e.shift].short:'';
@@ -2197,6 +2207,7 @@ let edScr='';function drawSheets(){const d=$('#dash');if(view!=='sheets'||shTab!
    ${cu?`<div class="ctm"><label>اسم القائمة<input data-ln="ar" value="${esc(cu.ar||'')}" maxlength="50" placeholder="مثلاً: المستودع"></label><label>English (اختياري)<input data-ln="en" dir="ltr" value="${esc(cu.en===cu.ar?'':cu.en||'')}" maxlength="50"></label></div>`:''}
    ${edNew?`<label class="lbl">ابدأ من<select id="ln_from"><option value="">قائمة فاضية</option>${EDITABLE.map(id=>`<option value="${id}" ${edNew.from===id?'selected':''}>نسخة من ${esc(byId[id].ar)}</option>`).join('')}</select></label>`:''}
    <b>تطلع لأي مسمى؟</b><div class="chips">${ROLES.map(r=>`<button type="button" data-lr="${esc(r.id)}" class="${edRoles.includes(r.id)?'on':''}">${esc(r.ar)}</button>`).join('')}</div></div>
+   ${(()=>{const W=edNew?[]:roster.filter(x=>ownOf(x.id,edSel));return W.length?`<p class="sub" style="margin:0 4px">${esc(W.map(x=>x.ar||x.name).join(' و'))} ${W.length>1?'لهم نسخة خاصة':'له نسخة خاصة'} من هالقائمة، وتعديلك هنا ما يغيّرها. تعدّلها من الموظفين ← الفريق.</p>`:''})()}
    <div class="card stack" id="edlist"><b>البنود</b>${edItems.map((x,i)=>x.e==='#'
      ?`<div class="edrow edsec"><span class="edn">قسم</span><div class="edin"><input data-fa="${i}" value="${esc(x.a)}" placeholder="اسم القسم" maxlength="80"></div>${btns(i)}</div>`
      :`<div class="edrow"><span class="edn">${++n}</span><div class="edin"><input data-fa="${i}" value="${esc(x.a)}" placeholder="البند بالعربي" maxlength="160"><input data-fe="${i}" dir="ltr" value="${esc(x.e===x.a?'':x.e)}" placeholder="English (اختياري)" maxlength="160"></div>${btns(i)}</div>`).join('')}
@@ -2250,14 +2261,14 @@ const sameL=(a,b)=>[...(a||[])].sort().join('|')===[...(b||[])].sort().join('|')
 const pickable=()=>SHEETS.filter(s=>!s.del&&s.id!=='restroom');
 const shInfo=s=>s.type==='avg'?'كل ساعتين':s.type==='report'?'آخر اليوم':real(s)+' بند';
 const roleUsers=id=>roster.filter(p=>(p.st||[]).includes(id)||Object.values(p.w||{}).some(w=>w&&(w.st||[]).includes(id)));
-const clRow=(s,on,attr)=>`<label class="clk"><input type="checkbox" ${attr}="${esc(s.id)}" ${on?'checked':''}><span>${esc(s.ar)}</span><small>${esc(shInfo(s))}</small></label>`;
+const clRow=(s,on,attr,own)=>`<label class="clk"><input type="checkbox" ${attr}="${esc(s.id)}" ${on?'checked':''}><span>${esc(s.ar)}${own?' <i class="pill p-ok">خاصة فيه</i>':''}</span><small>${esc(own?own.filter(x=>x.e!=='#').length+' بند':shInfo(s))}</small></label>`;
 
 /* ======================= the team: add / edit an employee on one screen ======================= */
 let crew=null,crewDone=null;
 const PRE={am:'06:30-15:00',pm:'15:30-00:00'};
 const fixedOf=(p,date)=>{const d=dowOf(date),w=p.w&&p.w[d],cl=w?w.cl:p.cl;return {st:[...((w?w.st:p.st)||[])],sh:(w&&w.sh)||p.sh||'am',tm:(w&&w.tm)||p.tm||'',off:p.off!=null&&p.off!==''&&Number(p.off)===d,...(cl?{cl:[...cl]}:{})}};
 function openCrew(){closeDash();dashDir();$('#emp').hidden=true;$('#dash').hidden=false;scrollTo(0,0);setTitle();crew=null;crewDone=null;crewScr='';drawCrew()}
-let crewScr='';function drawCrew(){const d=$('#dash');if(view!=='crew')return;const scr=crew?'f'+((crew.orig||{}).id||'new'):'l',y=scrollY;d.innerHTML=crew?crewForm():crewList();if(scr===crewScr){const f=d.querySelector('.fade');if(f)f.classList.remove('fade');stabsFix();scrollTo(0,y)}crewScr=scr;d.onclick=crewClick;d.oninput=crewInput;d.onchange=crewInput;stabsFix()}
+let crewScr='';function drawCrew(){const d=$('#dash');if(view!=='crew')return;const scr=crew?(crew.li?'i':'f')+((crew.orig||{}).id||'new'):'l',y=scrollY;d.innerHTML=crew?(crew.li?liForm():crewForm()):crewList();if(scr===crewScr){const f=d.querySelector('.fade');if(f)f.classList.remove('fade');stabsFix();scrollTo(0,y)}crewScr=scr;d.onclick=crewClick;d.oninput=crewInput;d.onchange=crewInput;stabsFix()}
 function crewList(){const t=today(),row=p=>{const L=onLeave(t,p.id),df=Object.keys(p.w||{}).length;
     return `<button type="button" class="crow" data-copen="${esc(p.id)}"><span class="cav">${esc((p.ar||p.name||'؟').trim().slice(0,1))}</span><span class="cin"><b>${esc(p.ar||p.name)}</b><small>${esc((p.st||[]).map(x=>roleById[x]?roleById[x].ar:x).join(' + ')||'بدون مسمى')}</small><small>${esc(fmtTm(p.tm||PRE[p.sh||'am'],'ar'))}${p.off!=null&&p.off!==''?' · إجازته '+esc(DOW[p.off]):''}</small></span>${L?'<span class="pill p-off">إجازة</span>':!p.uid?'<span class="pill p-warn">ما سجّل</span>':!(p.st||[]).length?'<span class="pill p-bad">بدون مسمى</span>':''}<span class="cgo">‹</span></button>`};
   const g=(k,h)=>{const L=roster.filter(p=>(p.sh||'am')===k);return L.length?`<div class="cgh">${h}<span>${L.length}</span></div><div class="card cbox">${L.map(row).join('')}</div>`:''};
@@ -2267,14 +2278,14 @@ function crewList(){const t=today(),row=p=>{const L=onLeave(t,p.id),df=Object.ke
 const crewMsg=p=>{const u=location.origin+location.pathname;return `أهلاً ${p.ar||p.name} 👋\nموقع سمراء للموظفين:\n${u}\n1. اضغط «ما عندي حساب» وسجّل بإيميلك\n2. اضغط «دخول الموظفين» واختر اسمك\n3. انتظر التأكيد\n\nHi ${p.name||p.ar}, Samraa staff site:\n${u}\n1. Tap "New account" and sign up with your email\n2. Tap "Staff login" and choose your name\n3. Wait for approval`};
 function crewForm(){const C=crew,p=C.p,wd=C.day,W=wd!=null,ov=W?(p.w||{})[wd]:null,t=ov||p,off=v=>String(p.off??'')===String(v);
   const roles=(T,a)=>`<div class="chips">${ROLES.map(r=>`<button type="button" data-${a}="${esc(r.id)}" class="${(T.st||[]).includes(r.id)?'on':''}">${esc(r.ar)}</button>`).join('')}</div>`;
-  const time=(T,s)=>{const [a,b]=String(T.tm||p.tm||PRE[T.sh||'am']).split('-');return `<div class="chips"><button type="button" data-cpre="am" data-s="${s}" class="${a+'-'+b===PRE.am?'on':''}">☀️ صباح 6:30 – 3:00</button><button type="button" data-cpre="pm" data-s="${s}" class="${a+'-'+b===PRE.pm?'on':''}">🌙 مساء 3:30 – 12:00</button></div><div class="ctm"><label>من<input type="time" data-ctf="${s}" value="${esc(a)}"></label><label>إلى<input type="time" data-ctt="${s}" value="${esc(b)}"></label></div>`};
+  const time=(T,s)=>{const [a,b]=String(T.tm||p.tm||PRE[T.sh||'am']).split('-');return `<div class="chips"><button type="button" data-cpre="am" data-s="${s}" class="${a+'-'+b===PRE.am?'on':''}">☀️ صباح 6:30 – 3:00</button><button type="button" data-cpre="pm" data-s="${s}" class="${a+'-'+b===PRE.pm?'on':''}">🌙 مساء 3:30 – 12:00</button></div><div class="ctm"><label>من<span class="tbox"><input type="time" data-ctf="${s}" value="${esc(a)}"></span></label><label>إلى<span class="tbox"><input type="time" data-ctt="${s}" value="${esc(b)}"></span></label></div>`};
   const def=stSheets(p.st),cur=p.cl||def,one=(p.st||[]).length===1?roleById[p.st[0]]:null,rec=pickable().filter(s=>def.includes(s.id)||cur.includes(s.id)),oth=pickable().filter(s=>!rec.includes(s)),diff=!sameL(cur,def);
   return `<div class="fade stack cform"><div class="chead"><button type="button" class="btn sm" data-cback="1">→ رجوع</button><h2>${C.isNew?'موظف جديد':esc(C.orig.ar||C.orig.name)}</h2></div>
    <div class="card stack"><h3>الاسم</h3><div class="ctm"><label>بالعربي<input data-cf="ar" value="${esc(p.ar||'')}" maxlength="30"></label><label>English<input data-cf="name" dir="ltr" value="${esc(p.name||'')}" maxlength="30"></label></div></div>
    <div class="card stack"><h3>المسمى الوظيفي</h3>${roles(p,'crole')}
     ${C.addR?`<div class="cnewr"><input id="cr_n" placeholder="مثلاً: شيف حلويات" maxlength="40"><button type="button" class="btn sm pri" data-cradd="1">إضافة</button><button type="button" class="btn sm" data-crno="1">إلغاء</button></div>`:'<button type="button" class="link clink" data-crnew="1">＋ مسمى مو موجود بالقائمة</button>'}</div>
-   <div class="card stack"><h3>التشيك ليست</h3>${!(p.st||[]).length?'<p class="sub" style="margin:0">اختر المسمى أول، وتطلع لك قوائمه هنا.</p>':`<p class="sub" style="margin:0">${def.length?'هذي قوائم المسمى. شيل أو زِد اللي تبي.':'المسمى هذا ما له قوائم. اختر له من تحت، أو خله بدون.'}</p>
-    <div>${rec.map(s=>clRow(s,cur.includes(s.id),'data-ccl')).join('')}</div>${oth.length?`<details class="cmore" ${rec.length&&!C.more?'':'open'}><summary data-cmore="1">قوائم ثانية (${oth.length})</summary>${oth.map(s=>clRow(s,false,'data-ccl')).join('')}</details>`:''}
+   <div class="card stack"><h3>التشيك ليست</h3>${!(p.st||[]).length?'<p class="sub" style="margin:0">اختر المسمى أول، وتطلع لك قوائمه هنا.</p>':`<p class="sub" style="margin:0">${def.length?'هذي قوائم المسمى. وتقدر تفتح «البنود» وتغيّرها له هو بس.':'المسمى هذا ما له قوائم. اختر له من تحت، أو خله بدون.'}</p>
+    <div>${rec.map(s=>{const on=cur.includes(s.id),o=p.own&&p.own[s.id],ed=EDITABLE.includes(s.id);return `<div class="clo">${clRow(s,on,'data-ccl',o)}${on&&ed?`<button type="button" class="btn sm" data-lopen="${esc(s.id)}">البنود ✏️</button>`:''}</div>`}).join('')}</div>${oth.length?`<details class="cmore" ${rec.length&&!C.more?'':'open'}><summary data-cmore="1">قوائم ثانية (${oth.length})</summary>${oth.map(s=>clRow(s,false,'data-ccl')).join('')}</details>`:''}
     ${diff&&one?`<label class="clk csave"><input type="checkbox" data-csv="1" ${C.saveRole?'checked':''}><span>خلها أساسية لكل «${esc(one.ar)}»</span></label>`:''}`}</div>
    <div class="card stack"><h3>الدوام</h3>${time(p,'base')}<h3 style="margin-top:6px">يوم الإجازة</h3><div class="chips"><button type="button" data-coff="" class="${off('')?'on':''}">بدون</button>${DOWORDER.map(x=>`<button type="button" data-coff="${x}" class="${off(x)?'on':''}">${DOW[x]}</button>`).join('')}</div></div>
    <details class="card stack cdays" ${W||C.daysOpen?'open':''}><summary data-cdays="1"><b>يوم يختلف عن باقي الأيام؟</b><small>${Object.keys(p.w||{}).filter(x=>!off(x)).length?'مختلف: '+DOWORDER.filter(x=>(p.w||{})[x]&&!off(x)).map(x=>DOW[x]).join('، '):'اختياري'}</small></summary><div class="stack" style="margin-top:12px">
@@ -2283,8 +2294,37 @@ function crewForm(){const C=crew,p=C.p,wd=C.day,W=wd!=null,ov=W?(p.w||{})[wd]:nu
    <div class="err" id="c_e"></div>
    <button type="button" class="btn pri" data-csavep="1">${C.isNew?'إضافة الموظف':'حفظ التعديلات'}</button>
    ${C.isNew?'':`<button type="button" class="btn badb" data-cdel="1">${C.del?'متأكد؟ اضغط مرة ثانية للحذف':'حذف الموظف'}</button>`}</div>`}
+/* one person's own copy of a checklist */
+const liBase=id=>byId[id].items.map(x=>({e:x[0],a:x[1],...(x[2]?{p:x[2]}:{})}));
+const liSame=(a,b)=>JSON.stringify(a.map(x=>[x.e,x.a,x.p||'']))===JSON.stringify(b.map(x=>[x.e,x.a,x.p||'']));
+const liClean=L=>L.map(x=>{const a=String(x.a||'').trim().slice(0,160);return x.e==='#'?{e:'#',a:a.slice(0,80)}:{e:String(x.e||'').trim().slice(0,160)||a,a:a||String(x.e||'').trim().slice(0,160),...(x.p?{p:x.p}:{})}}).filter(x=>x.a);
+function liForm(){const C=crew,p=C.p,L=C.li,s=byId[L.id],nm=p.ar||p.name||'الموظف الجديد',oth=roster.filter(x=>x.id!==p.id&&(ownOf(x.id,L.id)||stSheets(x.st).includes(L.id)));let n=0;
+  return `<div class="fade stack cform"><div class="chead"><button type="button" class="btn sm" data-lback="1">→ رجوع</button><h2>${esc(s.ar)}</h2></div>
+   <div class="card stack" style="gap:6px"><b>قائمة ${esc(nm)} لحاله</b><p class="sub" style="margin:0">أي شي تغيّره هنا يطلع له هو بس${oth.length?'، و'+esc(oth.slice(0,3).map(x=>x.ar||x.name).join(' و'))+' ما يتغير عليهم شي':''}.</p></div>
+   <div class="card" id="liBox"><b>البنود</b><p class="sub" style="margin:2px 0 6px">اضغط على البند تعدّله، و🗑 تحذفه.</p>${L.items.map((x,i)=>{const sec=x.e==='#';if(!sec)n++;
+     return L.ed===i?`<div class="lit led"><input data-lia="${i}" value="${esc(x.a)}" placeholder="${sec?'اسم القسم':'البند بالعربي'}" maxlength="${sec?80:160}">${sec?'':`<input data-lie="${i}" dir="ltr" value="${esc(x.e===x.a?'':x.e)}" placeholder="English (اختياري)" maxlength="160">`}<div class="lb"><button type="button" class="btn sm" data-lup="${i}" ${i?'':'disabled'}>↑ فوق</button><button type="button" class="btn sm" data-ldn="${i}" ${i<L.items.length-1?'':'disabled'}>↓ تحت</button><button type="button" class="btn sm pri" data-lok="1">تم</button></div></div>`
+     :`<div class="lit ${sec?'lsec':''}"><div class="lrow"><button type="button" class="lt" data-led="${i}">${sec?'':`<i>${n}</i>`}<span>${esc(x.a||x.e||'—')}</span></button><button type="button" class="ld" data-ldel="${i}" aria-label="حذف ${esc(x.a)}">🗑</button></div></div>`}).join('')}
+    <div class="edadd"><button type="button" class="btn sm" data-ladd="item">＋ بند جديد</button><button type="button" class="btn sm" data-ladd="sec">＋ قسم</button>${L.undo?'<button type="button" class="btn sm" data-lundo="1">↩︎ رجّع المحذوف</button>':''}</div></div>
+   <div class="err" id="li_e"></div>
+   <button type="button" class="btn pri" data-lsave="1">${C.isNew?'تم':'حفظ قائمة '+esc(nm)}</button>
+   ${liSame(liClean(L.items),liBase(L.id))?'':`<button type="button" class="btn" data-lreset="1">رجّعها مثل قائمة «${esc(s.ar)}» الأساسية</button>`}
+   <p class="sub">💡 اكتب الإنجليزي لو تقدر، لأنه اللي يطلع لغير العرب.</p></div>`}
+async function liClick(b){const C=crew,p=C.p,L=C.li,D=b.dataset,dr=()=>{L.d=true;drawCrew()};
+  if(D.lback){if(L.d&&!L.lv){L.lv=1;toast('فيه تعديلات ما انحفظت — اضغط رجوع مرة ثانية');return}C.li=null;drawCrew();scrollTo(0,C.y||0);return}
+  if(D.led!=null){L.ed=+D.led;drawCrew();const i=$('[data-lia]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}return}
+  if(D.lok){const x=L.items[L.ed];if(x&&!String(x.a||'').trim()&&!(x.e!=='#'&&String(x.e||'').trim()))L.items.splice(L.ed,1);L.ed=null;drawCrew();return}
+  if(D.lup!=null||D.ldn!=null){const i=+(D.lup??D.ldn),j=D.lup!=null?i-1:i+1;[L.items[i],L.items[j]]=[L.items[j],L.items[i]];L.ed=j;dr();return}
+  if(D.ldel!=null){const i=+D.ldel;L.undo=[i,L.items[i]];L.items.splice(i,1);L.ed=null;dr();return}
+  if(D.lundo){L.items.splice(L.undo[0],0,L.undo[1]);L.undo=null;L.ed=null;dr();return}
+  if(D.ladd){L.items.push(D.ladd==='sec'?{e:'#',a:''}:{e:'',a:''});L.ed=L.items.length-1;L.undo=null;dr();const i=$('[data-lia]');if(i){i.scrollIntoView({block:'center'});i.focus()}return}
+  if(D.lreset){if(!L.rs){L.rs=1;b.textContent='متأكد؟ اضغط مرة ثانية';return}L.items=liBase(L.id);L.ed=null;L.undo=null;L.rs=0;dr();toast('رجعت — اضغط حفظ');return}
+  if(D.lsave){const it=liClean(L.items),er=$('#li_e');if(!it.some(x=>x.e!=='#')){er.textContent='لازم يبقى بند واحد على الأقل';return}
+    const same=liSame(it,liBase(L.id)),put=q=>{const o={...(q.own||{})};if(same)delete o[L.id];else o[L.id]=it;if(Object.keys(o).length)q.own=o;else delete q.own;return q};
+    if(!C.isNew){b.disabled=true;try{let f=false;await crewWrite(A=>A.map(x=>{if(x.id!==C.orig.id)return x;f=true;return put(x)}));if(!f)throw 0;put(C.orig)}catch(x){b.disabled=false;er.textContent='ما انحفظت — تأكد من النت وجرب مرة ثانية';return}}
+    put(p);C.li=null;drawCrew();scrollTo(0,C.y||0);toast(C.isNew?'تمام ✓ — كمّل وأضف الموظف':same?'انحفظت ✓ — صارت مثل الأساسية':'انحفظت ✓ — له هو بس')}}
 const shByTm=tm=>{const m=startMin(tm);return m!=null&&m<720?'am':'pm'};
 function crewInput(e){if(view!=='crew'||!crew)return;const x=e.target,p=crew.p,D=x.dataset;
+  if(D.lia!=null||D.lie!=null){const it=crew.li&&crew.li.items[+(D.lia??D.lie)];if(it){it[D.lia!=null?'a':'e']=x.value;crew.li.d=true}return}
   if(D.cf){p[D.cf]=x.value;return}
   if(e.type!=='change')return;
   if(D.ctf||D.ctt){const s=D.ctf||D.ctt,T=s==='day'?p.w[crew.day]:p,a=$(`[data-ctf="${s}"]`).value,b=$(`[data-ctt="${s}"]`).value;if(toMin(a)==null||toMin(b)==null)return;T.tm=a+'-'+b;T.sh=shByTm(T.tm);if(s!=='day')crew.tmSet=true;drawCrew();return}
@@ -2296,6 +2336,8 @@ async function crewClick(e){if(view!=='crew')return;const b=e.target.closest('bu
   if(D.cnew){crewDone=null;crew={isNew:true,p:{ar:'',name:'',st:[],sh:'am',tm:PRE.am,off:null},day:null};drawCrew();scrollTo(0,0);return}
   if(D.copen){const o=roster.find(x=>x.id===D.copen);if(!o)return;crewDone=null;crew={orig:clone(o),p:clone(o),day:null,tmSet:true};if(!crew.p.tm)crew.p.tm=PRE[crew.p.sh||'am'];drawCrew();scrollTo(0,0);return}
   if(!C)return;
+  if(C.li){liClick(b);return}
+  if(D.lopen){C.y=scrollY;C.li={id:D.lopen,items:clone(p.own&&p.own[D.lopen]||liBase(D.lopen)),ed:null};drawCrew();scrollTo(0,0);return}
   if(D.cback){if(JSON.stringify(C.p)!==JSON.stringify(C.orig||{})&&!C.isNew&&!C.lv){const o=clone(C.orig);if(!o.tm)o.tm=PRE[o.sh||'am'];if(JSON.stringify(o)!==JSON.stringify(C.p)){C.lv=1;toast('فيه تعديلات ما انحفظت — اضغط رجوع مرة ثانية');return}}crew=null;drawCrew();scrollTo(0,0);return}
   if(D.cmore){C.more=!b.parentElement.open;return}
   if(D.cdays){C.daysOpen=!b.parentElement.open;if(!C.daysOpen)C.day=null;return}
