@@ -465,7 +465,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v100</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v101</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -2262,7 +2262,7 @@ function crewForm(){const C=crew,p=C.p,wd=C.day,W=wd!=null,ov=W?(p.w||{})[wd]:nu
    <div class="card stack"><h3>الاسم</h3><div class="ctm"><label>بالعربي<input data-cf="ar" value="${esc(p.ar||'')}" maxlength="30"></label><label>English<input data-cf="name" dir="ltr" value="${esc(p.name||'')}" maxlength="30"></label></div></div>
    <div class="card stack"><h3>المسمى الوظيفي</h3>${roles(p,'crole')}
     ${C.addR?`<div class="cnewr"><input id="cr_n" placeholder="مثلاً: شيف حلويات" maxlength="40"><button type="button" class="btn sm pri" data-cradd="1">إضافة</button><button type="button" class="btn sm" data-crno="1">إلغاء</button></div>`:'<button type="button" class="link clink" data-crnew="1">＋ مسمى مو موجود بالقائمة</button>'}</div>
-   ${(()=>{const X=DOWORDER.filter(x=>(p.w||{})[x]&&!off(x)&&!sameL(p.w[x].st,p.st));return X.length?`<div class="card stack cwarn"><b>⚠️ مسماه مو واحد كل الأيام</b><div>${X.map(x=>`<div class="cwd"><span>${DOW[x]}</span><b>${esc((p.w[x].st||[]).map(z=>roleById[z]?roleById[z].ar:z).join(' + ')||'بدون مسمى')}</b></div>`).join('')}</div><p class="sub" style="margin:0">المسمى اللي فوق ما يشمل هالأيام.</p><button type="button" class="btn sm" data-cunify="1">خل المسمى اللي فوق لكل الأيام</button></div>`:''})()}
+   ${(()=>{const X=DOWORDER.filter(x=>(p.w||{})[x]&&!off(x)&&!sameL(p.w[x].st,p.st));return X.length?`<div class="card stack cwarn"><b>⚠️ مسماه مو واحد كل الأيام</b><div>${X.map(x=>`<div class="cwd"><span>${DOW[x]}</span><b>${esc((p.w[x].st||[]).map(z=>roleById[z]?roleById[z].ar:z).join(' + ')||'بدون مسمى')}</b></div>`).join('')}</div><p class="sub" style="margin:0">المسمى اللي فوق ما يشمل هالأيام. لو غيّرته وحفظت يصير لكل الأيام.</p><button type="button" class="btn sm" data-cunify="1">خل المسمى اللي فوق لكل الأيام</button></div>`:''})()}
    <div class="card stack"><h3>التشيك ليست</h3>${!(p.st||[]).length?'<p class="sub" style="margin:0">اختر المسمى أول، وتطلع لك قوائمه هنا.</p>':`<p class="sub" style="margin:0">${def.length?'هذي قوائم المسمى. وتقدر تفتح «البنود» وتغيّرها له هو بس.':'المسمى هذا ما له قوائم. اختر له من تحت، أو خله بدون.'}</p>
     <div>${rec.map(s=>{const on=cur.includes(s.id),o=p.own&&p.own[s.id],ed=EDITABLE.includes(s.id);return `<div class="clo">${clRow(s,on,'data-ccl',o)}${on&&ed?`<button type="button" class="btn sm" data-lopen="${esc(s.id)}">البنود ✏️</button>`:''}</div>`}).join('')}</div>${oth.length?`<details class="cmore" ${rec.length&&!C.more?'':'open'}><summary data-cmore="1">قوائم ثانية (${oth.length})</summary>${oth.map(s=>clRow(s,false,'data-ccl')).join('')}</details>`:''}
     ${diff&&one?`<label class="clk csave"><input type="checkbox" data-csv="1" ${C.saveRole?'checked':''}><span>خلها أساسية لكل «${esc(one.ar)}»</span></label>`:''}`}</div>
@@ -2341,6 +2341,11 @@ async function crewSave(b){const C=crew,p=clone(C.p),er=$('#c_e');er.textContent
   b.disabled=true;const old=C.orig;
   try{
     if(C.saveRole&&p.cl&&p.st.length===1){const id=p.st[0],cl=[...p.cl];await cfgSave(D=>setRole(D,id,{sheets:cl}));delete p.cl;Object.values(p.w||{}).forEach(w=>{if(w&&w.cl&&sameL(w.st,p.st)&&sameL(w.cl,cl))delete w.cl})}
+    /* a new title (or new checklists) means every day, except a day he set himself just now; an empty day that is no longer his day off goes back to usual */
+    const ch=old&&(!sameL(p.st,old.st)||!sameL(p.cl||[],old.cl||[]));let all=false;
+    if(old&&p.w)for(const k of Object.keys(p.w)){const w=p.w[k],ow=(old.w||{})[k],same=w&&ow&&JSON.stringify(w)===JSON.stringify(ow);if(!w||!same)continue;
+      if(!(w.st||[]).length&&!(p.off!=null&&p.off!==''&&Number(p.off)===Number(k))){delete p.w[k];continue}
+      if(ch&&!(sameL(w.st,p.st)&&sameL(w.cl||[],p.cl||[]))){w.st=[...p.st];if(p.cl)w.cl=[...p.cl];else delete w.cl;all=true;if((w.tm||old.tm||'')===(old.tm||'')&&(w.sh||'am')===(old.sh||'am'))delete p.w[k]}}
     if(old&&p.w)for(const k of Object.keys(p.w)){const w=p.w[k],ow=(old.w||{})[k];if(!w||!ow||JSON.stringify(w)!==JSON.stringify(ow))continue; /* untouched day: follow the parts that were the same as his usual */
       if(sameL(w.st,old.st)&&sameL(w.cl||[],old.cl||[])){w.st=[...p.st];if(p.cl)w.cl=[...p.cl];else delete w.cl}
       if((w.tm||'')===(old.tm||'')||!w.tm){if(!w.tm&&(w.sh||'am')!==(old.sh||'am'))continue;delete w.tm;w.sh=p.sh}
@@ -2352,7 +2357,7 @@ async function crewSave(b){const C=crew,p=clone(C.p),er=$('#c_e');er.textContent
     let cov=false;
     try{const ds=[0,1,2,3,4,5,6,7].map(n=>addDays(today(),n));await Promise.all(ds.map(async dt=>{const r=await db.doc('plan/'+dt).get();if(!r.exists)return;const D=r.data()||{};if(!D.assign)return;const cur=D.assign[p.id],o=old&&fixedOf(old,dt);
       if(cur&&!(o&&sameL(cur.st,o.off?[]:o.st)&&(cur.sh||'am')===o.sh&&!!cur.off===!!o.off&&(cur.tm||'')===(o.tm||''))){if(dt===today())cov=true;return}D.assign[p.id]=fixedOf(p,dt);await db.doc('plan/'+dt).set(D);ingestPlan(dt,D)}))}catch(x){}
-    toast(C.isNew?'انضاف ✓':cov?'انحفظ ✓ — بس اليوم له توزيع خاص، تعدّله من «التوزيع»':'انحفظ ✓ — يطلع له الحين');crewDone=C.isNew?p:null;crew=null;drawCrew();scrollTo(0,0)
+    toast(C.isNew?'انضاف ✓':cov?'انحفظ ✓ — بس اليوم له توزيع خاص، تعدّله من «التوزيع»':all?'انحفظ ✓ — المسمى صار لكل الأيام':'انحفظ ✓ — يطلع له الحين');crewDone=C.isNew?p:null;crew=null;drawCrew();scrollTo(0,0)
   }catch(x){b.disabled=false;er.textContent='ما انحفظ — تأكد من النت وجرب مرة ثانية'}}
 
 /* ======================= titles + checklists page ======================= */
