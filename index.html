@@ -437,6 +437,18 @@ html.pvon body{padding-bottom:80px}
 
 .clam{background:#fff6e0;border-radius:10px;padding:6px 8px;margin:0 -8px}.clam>b{width:46%;max-width:200px;text-align:center;font-size:16px}
 .clvday{font-size:13px;color:var(--mut)}.clfix{background:#fdecea;border:1px solid #e5a59d;border-radius:10px;padding:10px;font-size:13.5px;line-height:1.7}.clfix .btn{display:block;margin-top:8px;width:100%}.clfix[hidden]{display:none}
+
+.cadd{width:100%}.cgh{display:flex;gap:8px;align-items:center;font-weight:700;margin:4px 2px -4px}.cgh span{font-weight:400;color:var(--mut);font-size:13px}
+.cbox{padding:0;overflow:hidden}.crow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}.crow:last-child{border-bottom:0}
+.cav{flex:none;width:40px;height:40px;border-radius:50%;background:var(--head);color:var(--brown);display:grid;place-items:center;font-weight:700}.cin{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.5}.cin small{color:var(--mut);font-size:12.5px}.cgo{color:var(--mut);font-size:20px}
+.cdone{border-color:var(--ok)}.cdone a.btn{text-align:center;text-decoration:none}
+.chead{display:flex;align-items:center;gap:12px}.chead h2{margin:0}.chead .btn{width:auto}.cform h3,.rform h3{margin:0;font-size:16px}.cform .chips,.rform .chips{margin-top:0}
+.ctm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}.ctm input{width:100%;min-width:0;color:var(--fg)}
+.clk{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.clk:last-child{border-bottom:0}.clk input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--gold)}.clk span{flex:1}.clk small{color:var(--mut)}.csave{background:var(--soft);border-radius:10px;padding:10px;border:0}
+.cmore summary,.cdays summary{cursor:pointer;color:var(--brown);padding:6px 0;list-style:none}.cmore summary::-webkit-details-marker,.cdays summary::-webkit-details-marker{display:none}.cdays summary{display:flex;justify-content:space-between;gap:10px;color:inherit;padding:0}.cdays summary small{color:var(--mut)}.cdays:not([open]){gap:0}
+.clink{align-self:flex-start;padding:4px 0;color:var(--brown)}.cnewr{display:flex;gap:6px}.cnewr input{flex:1;min-width:0}.cnewr .btn{width:auto}
+.rcard{display:flex;flex-direction:column;gap:6px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer}.rcard small{color:var(--mut)}.rls{display:flex;flex-wrap:wrap;gap:6px}.rls i{font-style:normal;font-size:12.5px;background:var(--head);color:var(--brown);border-radius:8px;padding:3px 9px}.rls em{font-style:normal;font-size:12.5px;color:var(--mut)}
+.shtabs button{border:0;background:none;font:inherit;padding:10px;border-radius:9px;color:inherit;cursor:pointer}.shtabs button.on{background:var(--card);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 </style>
 
 <header class="topbar" id="topbar"><button class="menub" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button><div class="tbt" id="tbTitle"></div><div class="tbs"></div></header>
@@ -449,7 +461,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>سمراء كافيه · Samraa Cafe · v97</span></footer>
+  <footer><span>سمراء كافيه · Samraa Cafe · v98</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -619,7 +631,7 @@ const byId=Object.fromEntries(SHEETS.map(s=>[s.id,s]));
 const EDITABLE=SHEETS.filter(s=>!s.auto&&!s.type).map(s=>s.id);
 const DEFI=Object.fromEntries(EDITABLE.map(id=>[id,JSON.parse(JSON.stringify(byId[id].items))]));
 let sheetOV={};
-function applySheets(ov){sheetOV=(ov&&typeof ov==='object')?ov:{};EDITABLE.forEach(id=>{const o=sheetOV[id];
+function applySheets(ov){sheetOV=(ov&&typeof ov==='object')?ov:{};EDITABLE.forEach(id=>{if(byId[id].custom)return;const o=sheetOV[id];
   byId[id].items=(o&&Array.isArray(o.items)&&o.items.some(x=>x&&x.e!=='#'))?o.items.map(x=>[String(x.e||x.a||''),String(x.a||x.e||''),x.p||null]):JSON.parse(JSON.stringify(DEFI[id]))})}
 const SHIFTS={am:{ar:'الوردية الصباحية',short:'صباحي',hours:'6:30 ص – 3:00 م',from:390,to:900},pm:{ar:'الوردية المسائية',short:'مسائي',hours:'3:30 م – 12:00 ص',from:901,to:1440}};
 const ROLES=[
@@ -871,7 +883,7 @@ let lang='ar';
 const t_=k=>(UI[k]||[k])[LI[lang]]||UI[k][1];
 const pick=(ar,en,arr)=>lang==='ar'?ar:lang==='en'?en:(arr&&arr[LI[lang]-2])||en;
 const sheetName=s=>pick(s.ar,s.en,SHEETN[s.id]&&SHEETN[s.id].slice(1)) ;
-const roleName=id=>{const r=roleById[id];if(!r)return id;return pick(r.ar,ROLEN[id]?ROLEN[id][0]:r.ar,ROLEN[id]&&ROLEN[id].slice(1))};
+const roleName=id=>{const r=roleById[id];if(!r)return id;const b=BASE_ROLES.find(x=>x.id===id),N=b&&b.ar===r.ar?ROLEN[id]:null;return pick(r.ar,r.en||(N?N[0]:r.ar),N&&N.slice(1))};
 const shiftName=k=>pick(SHIFTS[k].ar,SHIFTN[k][0],SHIFTN[k].slice(1));
 const shiftHours=k=>lang==='ar'?SHIFTS[k].hours:SHIFTH[k];
 const secName=ar=>SEC[ar]?pick(ar,SEC[ar][0],SEC[ar].slice(1)):ar;
@@ -891,10 +903,10 @@ async function bindName(u,rid){const list=JSON.parse(JSON.stringify(roster)).map
 /* leaves: an employee off for one or more dates (plan/leaves) — they show as off everywhere on those days */
 let leaves=[];const onLeave=(date,k)=>leaves.find(l=>l&&l.pid===k&&date>=l.from&&date<=l.to)||null;
 function planFor(date,k){const a=planFor0(date,k);if(!a)return a;const L=onLeave(date,k);return L?{...a,st:[],off:true,leave:L.note||true}:a}
-function planFor0(date,k){const o=planD[date];if(o&&o.assign)return o.assign[k]||null;const p=rosterById()[k];if(!p)return null;const d=dowOf(date),w=p.w&&p.w[d];return {st:(w?w.st:p.st)||[],sh:(w&&w.sh)||p.sh||'am',tm:(w&&w.tm)||p.tm||'',off:p.off!=null&&p.off!==''&&Number(p.off)===d}}
+function planFor0(date,k){const o=planD[date];if(o&&o.assign)return o.assign[k]||null;const p=rosterById()[k];if(!p)return null;const d=dowOf(date),w=p.w&&p.w[d];const cl=w?w.cl:p.cl;return {...(cl?{cl}:{}),st:(w?w.st:p.st)||[],sh:(w&&w.sh)||p.sh||'am',tm:(w&&w.tm)||p.tm||'',off:p.off!=null&&p.off!==''&&Number(p.off)===d}}
 const tmFor=(date,k)=>{const a=planFor(date,k);return (a&&a.tm)||''};
 const hoursOf=(a,sh,l)=>(a&&a.tm&&fmtTm(a.tm,l))||(l==='ar'?SHIFTS[sh||'am'].hours:SHIFTH[sh||'am']);
-function needFor(date,k,s){const a=planFor(date,k);if(!a){const r=roleById[(s||{}).role];return r&&!(s&&s.rid)?r.sheets:[]}if(a.off)return [];return [...new Set((a.st||[]).flatMap(r=>roleById[r]?roleById[r].sheets:[]))]}
+function needFor(date,k,s){const a=planFor(date,k);if(!a){const r=roleById[(s||{}).role];return r&&!(s&&s.rid)?r.sheets:[]}if(a.off)return [];return [...new Set(a.cl||(a.st||[]).flatMap(r=>roleById[r]?roleById[r].sheets:[]))].filter(x=>byId[x]&&!byId[x].del)}
 function shiftFor(date,k,s){const a=planFor(date,k);return (a&&a.sh)||shiftOf(s)||'am'}
 function ingestPlan(id,d){if(!d||id==='template')return;planD[id]=d}
 
@@ -963,13 +975,13 @@ async function init(){
   if(!window.claude){$('#main').innerHTML='<div class="msg rv">تعذّر تحميل الموقع — تأكد من الإنترنت<br><button class="btn pri" style="margin-top:10px" onclick="location.reload()">🔄 إعادة المحاولة</button></div>';reveal($('#main'));return}
   if(!db||!uid){
     $('#main').innerHTML='<div class="msg rv">'+esc(t_('login'))+'</div>';reveal($('#main'));playHero();return}
-  try{db.doc('plan/sheets').onSnapshot(s=>{const n=s.exists?(s.data().ov||{}):{};if(JSON.stringify(n)===JSON.stringify(sheetOV))return;applySheets(n);if(staff&&staff.rid&&$('#secTasks')&&!document.querySelector('.task.open'))tasks();else refreshPills()},()=>{})}catch(e){}
+  try{db.doc('plan/sheets').onSnapshot(s=>{const n=s.exists?s.data():{};if(JSON.stringify([n.ov||{},n.roles||[],n.sheets||[]])===cfgRaw)return;applyCfg(n);if(view==='crew'&&!crew)drawCrew();if(staff&&staff.rid&&$('#secTasks')&&!document.querySelector('.task.open'))tasks();else refreshPills()},()=>{})}catch(e){}
   const mo_=today().slice(0,7),pm_=(()=>{const [y,mm]=mo_.split('-').map(Number);const t=new Date(y,mm-2,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')})();
   const G=p=>{const r=db.doc(p);return (r.getFast?r.getFast():r.get()).catch(()=>null)};
   const [sv,s,r,b,a1,a2,mg,lv,cz]=await Promise.all([G('plan/sheets'),G('staff/'+uid),G('roster/list'),G('plan/'+today()),G('plan/award_'+mo_),G('plan/award_'+pm_),isAdmin?G('admin/managers'):null,G('plan/leaves'),G('plan/closers')]);
   try{if(cz&&cz.exists&&Array.isArray((cz.data()||{}).ids)){clUsers=cz.data().ids;clShift=cz.data().sh||{}}}catch(e){}
   try{leaves=lv&&lv.exists?((lv.data()||{}).items||[]):[]}catch(e){}
-  try{applySheets(sv&&sv.exists?(sv.data().ov||{}):{})}catch(e){}
+  try{applyCfg(sv&&sv.exists?sv.data():{})}catch(e){}
   try{staff=s&&s.exists?s.data():null;roster=r&&r.exists?(r.data().people||[]):[];if(b&&b.exists)ingestPlan(today(),b.data())}catch(e){}
   if(staff&&staff.lang&&LANGS[staff.lang]){lang=staff.lang;ls.set('samraa_lang',lang);applyLang()}
   myKey=staff?pkey(uid,staff):'';
@@ -1418,7 +1430,7 @@ function pvNav(){const m=mgrById(asMgr);if(!m)return;let w=document.getElementBy
   const saveNav=async L=>{try{const r=await dbDoc('plan/mgrnav').get(),D=r.exists?(r.data()||{}):{};if(L)D[m.id]=L;else delete D[m.id];await dbDoc('plan/mgrnav').set(D);applyMgrNav(D);meMgr=myMgr();w.remove();toast('انحفظت صفحات '+m.ar+' ✓');go('home')}catch(x){toast('ما انحفظ — جرب مرة ثانية')}};
   w.querySelector('#pvn_s').onclick=()=>saveNav([...w.querySelectorAll('input:checked')].map(x=>x.value));
   w.querySelector('#pvn_r').onclick=()=>saveNav(null);w.querySelector('#pvn_c').onclick=()=>w.remove()}
-const can=v=>!!(meMgr&&meMgr.nav.includes(v));
+const can=v=>!!(meMgr&&meMgr.nav.includes(v==='crew'?'plan':v));
 const pureMgr=()=>!!(meMgr&&!meMgr.staffMgr);
 const mgrById=id=>MANAGERS.find(x=>x.id===id);
 function mgrName(u){const mm=mgrById(mgrMap[u]);return mm?mm.ar:who(u)}
@@ -1483,7 +1495,7 @@ let dashUnsub=[],subs={},staffAll={},boardDate=today(),boardMonth=today().slice(
 function openDash(){
   if(!['sheets','staff','plan','month','reports'].includes(dtab))dtab='sheets';dashOK=true;dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);
   d.innerHTML=`<div class="fade">${hello()}
-   <div class="tabs"><button data-t="sheets">القوائم</button><button data-t="staff">الموظفين</button><button data-t="plan">التوزيع</button><button data-t="month">الشهر</button></div>
+   <div class="tabs"><button data-t="sheets">القوائم</button><button data-t="staff">الموظفين</button><button data-t="plan">التغطية</button><button data-t="month">الشهر</button></div>
    <div class="datebar" id="dayBar"><button class="btn" id="dprev" aria-label="اليوم السابق">‹ السابق</button><label class="dpick"><span id="ddlbl"></span><input type="date" id="ddate" aria-label="اختر اليوم"></label><button class="btn" id="dnext" aria-label="اليوم التالي">التالي ›</button><button class="btn" id="dtoday">اليوم</button></div>
    <div class="datebar" id="monBar" hidden><button class="btn" id="mprev" aria-label="الشهر السابق">→</button><input type="month" id="dmonth"><button class="btn" id="mnext" aria-label="الشهر التالي">←</button></div>
    <div class="tiles" id="tiles"></div>
@@ -1679,7 +1691,7 @@ async function announce(b){if(!can('act'))return;if(!monthRank.length)return;b.d
   try{await db.doc('plan/award_'+boardMonth).set({month:boardMonth,winners:monthRank.map(x=>({key:x.p.key,name:x.p.name})),ts:Date.now()});toast('انعلن موظف الشهر ✓ — يطلع للموظفين في صفحتهم')}catch(e){b.disabled=false;toast('ما انحفظ')}}
 
 /* ======================= assignment editor ======================= */
-let wsel='all',pmode='fixed',draft=null,draftDate='',draftR=null,dirtyR=false,pendDel='',addOpen=false;
+let wsel='all',pmode='day',draft=null,draftDate='',draftR=null,dirtyR=false,pendDel='',addOpen=false;
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
 const DOWORDER=[6,0,1,2,3,4,5];
 function effectiveAll(date){const o=planD[date];if(o&&o.assign)return clone(o.assign);const out={};roster.forEach(p=>{out[p.id]=planFor(date,p.id)});return clone(out)}
@@ -1694,7 +1706,7 @@ const chipsHTML=(st,dis)=>ROLES.map(r=>`<button data-st="${r.id}" class="${(st||
 function renderPlan(){
   const body=$('#dbody');
   $('#dayBar').hidden=pmode!=='day';
-  const head=`<div class="seg2"><button data-pm="fixed" class="${pmode==='fixed'?'on':''}">التوزيع الثابت</button><button data-pm="day" class="${pmode==='day'?'on':''}">تعديل يوم معيّن</button></div>`;
+  const head=`<p class="sub" style="margin:0 0 10px">لتغطية أو تبديل بيوم واحد. دوام الموظف ومسماه الثابت تعدّلهم من «الفريق».</p>`;
   const reg={};Object.values(staffAll).forEach(s=>{if(s.rid)reg[s.rid]=1});
   if(pmode==='fixed'){
     if(!draftR||!dirtyR)draftR=clone(roster);
@@ -1714,7 +1726,7 @@ function renderPlan(){
   const isOver=!!(planD[boardDate]&&planD[boardDate].assign);
   const assigned=roster.filter(p=>draft[p.id]&&!draft[p.id].off&&(draft[p.id].st||[]).length).length,offs=roster.filter(p=>draft[p.id]&&draft[p.id].off).length;
   $('#tiles').innerHTML=`<div class="tile"><b>${assigned}</b>موزّع</div><div class="tile"><b style="color:#3D6A8F">${offs}</b>إجازة</div><div class="tile"><b style="color:${roster.length-assigned-offs?'var(--warn)':'var(--ok)'}">${roster.length-assigned-offs}</b>بدون توزيع</div>`;
-  body.innerHTML=head+`<div class="card" style="padding:12px;margin-bottom:10px"><b>${esc(dayLabel(boardDate))}</b><div class="sub">${isOver?'تعديل خاص بهذا اليوم (يغطي على الثابت)':'نفس التوزيع الثابت — عدّل للتغطية أو الإجازة ثم احفظ'}</div></div>`
+  body.innerHTML=head+`<div class="card" style="padding:12px;margin-bottom:10px"><b>${esc(dayLabel(boardDate))}</b><div class="sub">${isOver?'تعديل خاص بهذا اليوم (يغطي على الثابت)':'نفس الدوام الثابت — عدّل للتغطية ثم احفظ'}</div></div>`
    +roster.map(p=>{const a=draft[p.id]||{st:[],sh:'am'},off=!!a.off,sh=a.sh||'am';
     return `<div class="prow ${off?'isoff':''}" data-k="${esc(p.id)}"><div class="ph"><div><b>${esc(p.ar||p.name)}</b></div><div class="seg3"><button data-sh="am" class="${!off&&sh==='am'?'on':''}">صباحي</button><button data-sh="pm" class="${!off&&sh==='pm'?'on':''}">مسائي</button><button data-off="1" class="${off?'on off':''}">إجازة</button></div></div>
      ${off?'':tmRow(a.tm,sh)}<div class="chips">${chipsHTML(a.st,off)}</div></div>`}).join('')
@@ -1736,7 +1748,7 @@ async function planClick(ev){
   if(row&&pmode==='day'){if(!b)return;const k=row.dataset.k,a=draft[k]=draft[k]||{st:[],sh:'am'};
     if(b.dataset.sh){a.sh=b.dataset.sh;a.off=false}
     else if(b.dataset.off){a.off=!a.off}
-    else if(b.dataset.st){const r=b.dataset.st,i=(a.st=a.st||[]).indexOf(r);if(i>=0)a.st.splice(i,1);else{a.st.push(r);const f=roleById[r].shift;if(f)a.sh=f}a.off=false}
+    else if(b.dataset.st){const r=b.dataset.st,i=(a.st=a.st||[]).indexOf(r);if(i>=0)a.st.splice(i,1);else{a.st.push(r);const f=roleById[r].shift;if(f)a.sh=f}delete a.cl;a.off=false}
     renderPlan();return}
   const p=ev.target.closest('[data-pa]');if(!p)return;const act=p.dataset.pa;
   if(act==='add'){addOpen=true;renderPlan();$('#nn_ar').focus();return}
@@ -1749,7 +1761,7 @@ async function planClick(ev){
   if(act==='copy'){const txt=planText(pmode==='day'?boardDate:today());try{await navigator.clipboard.writeText(txt);toast('انسخ — الصقه في القروب ✓')}catch(e){const ta=$('#ptext');ta.hidden=false;ta.value=txt;ta.style.minHeight='180px';ta.select();toast('حدد النص وانسخه')}return}
   p.disabled=true;
   try{
-    if(act==='day'){const clean={};for(const [k,a] of Object.entries(draft)){if(a)clean[k]={st:a.off?[]:(a.st||[]),sh:a.sh||'am',off:!!a.off,...(a.tm?{tm:a.tm}:{})}}await db.doc('plan/'+boardDate).set({assign:clean,ts:Date.now()});planD[boardDate]={assign:clean};toast('انحفظ تعديل اليوم ✓')}
+    if(act==='day'){const clean={};for(const [k,a] of Object.entries(draft)){if(a)clean[k]={st:a.off?[]:(a.st||[]),sh:a.sh||'am',off:!!a.off,...(a.tm?{tm:a.tm}:{}),...(a.cl&&!a.off?{cl:a.cl}:{})}}await db.doc('plan/'+boardDate).set({assign:clean,ts:Date.now()});planD[boardDate]={assign:clean};toast('انحفظ تعديل اليوم ✓')}
     else if(act==='reset'){await db.doc('plan/'+boardDate).delete();delete planD[boardDate];toast('رجع للتوزيع الثابت')}
     draft=effectiveAll(boardDate);draftDate=boardDate;renderPlan();
   }catch(e){toast('ما انحفظ — جرب مرة ثانية')}finally{p.disabled=false}
@@ -2169,29 +2181,38 @@ function openWeek(){closeDash();if(lang==='ar'||isAdmin)dashDir();$('#emp').hidd
   d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>📅 ${esc(ar?'جدول الدوام':t_('weekSched'))}</h2><div class="datebar"><button class="btn sm" id="wkp">${esc(ar?'الأسبوع السابق':'Prev week')}</button><b style="flex:1;text-align:center">${esc(wkOff===0?(ar?'هذا الأسبوع':'This week'):wkOff===1?(ar?'الأسبوع الجاي':'Next week'):wkOff===-1?(ar?'الأسبوع الماضي':'Last week'):'')}</b><button class="btn sm" id="wkn">${esc(ar?'الأسبوع الجاي':'Next week')}</button></div><p class="sub" style="margin-top:-6px">${esc(ar?'دوام كل موظف خلال الأسبوع. اللون الذهبي = يوم مختلف عن دوامه المعتاد.':'Each person\'s hours for the week. Gold = different from their usual hours.')}</p></div>
    <div class="card wkc"><div class="wkx"><table class="wk"><thead><tr><th>${esc(ar?'الموظف':'Name')}</th>${DOWORDER.map(dw=>`<th class="${dw===tdow&&!wkOff?'wt':''}">${esc(DN[dw])}<small class="wkd">${+dateOf(dw).slice(8)}/${+dateOf(dw).slice(5,7)}</small></th>`).join('')}</tr></thead>
    <tbody>${rows.map(p=>`<tr class="${p.id===myKey?'wme':''}"><th>${esc(nm(p))}</th>${DOWORDER.map(dw=>cell(p,dw).replace('<td class="','<td class="'+(dw===tdow&&!wkOff?'wt ':''))).join('')}</tr>`).join('')}</tbody></table></div></div>
-   ${meMgr?'<div id="lvbox"></div>':''}${can('plan')?`<button class="btn" id="wkedit">${esc('✏️ تعديل الجدول')}</button>`:''}</div>`;
-  const e=$('#wkedit');if(e)e.onclick=()=>go('plan');$('#wkp').onclick=()=>{wkOff--;openWeek()};$('#wkn').onclick=()=>{wkOff++;openWeek()};drawLeaves($('#lvbox'))}
+   ${meMgr?'<div id="lvbox"></div>':''}${can('plan')?`<button class="btn" id="wkedit">${esc('✏️ تعديل دوام موظف')}</button>`:''}</div>`;
+  const e=$('#wkedit');if(e)e.onclick=()=>go('crew');$('#wkp').onclick=()=>{wkOff--;openWeek()};$('#wkn').onclick=()=>{wkOff++;openWeek()};drawLeaves($('#lvbox'))}
 let wkOff=0;
 /* ======================= checklist editor (owner) ======================= */
 let edSel=null,edItems=[],edDirty=false,edArm=null;
 const rolesUsing=id=>ROLES.filter(r=>r.sheets.includes(id)).map(r=>r.ar).join('، ');
 function openSheets(){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();
-  if(!edSel||!byId[edSel])edSel=EDITABLE[0];edLoad();drawSheets()}
-function edLoad(){edItems=byId[edSel].items.map(x=>({e:x[0],a:x[1],p:x[2]||null}));edDirty=false;edArm=null}
-function drawSheets(){const d=$('#dash');if(view!=='sheets')return;let n=0;
+  if(shTab==='roles'){drawRoles();return}if(!edNew&&(!edSel||!byId[edSel]||byId[edSel].del))edSel=EDITABLE[0];if(!edNew)edLoad();drawSheets()}
+function edLoad(){edNew=null;edItems=byId[edSel].items.map(x=>({e:x[0],a:x[1],p:x[2]||null}));edRoles=ROLES.filter(r=>r.sheets.includes(edSel)).map(r=>r.id);edDirty=false;edArm=null}
+let edScr='';function drawSheets(){const d=$('#dash');if(view!=='sheets'||shTab!=='lists')return;let n=0;const y_=scrollY,sc_=edNew?'new':edSel,same_=sc_===edScr;edScr=sc_;const cu=edNew||(byId[edSel].custom?cfg.sheets.find(x=>x.id===edSel):null);
   const btns=i=>`<div class="edb"><button class="btn sm" data-up="${i}" aria-label="فوق" ${i===0?'disabled':''}>↑</button><button class="btn sm" data-dn="${i}" aria-label="تحت" ${i===edItems.length-1?'disabled':''}>↓</button><button class="btn sm badb" data-del="${i}" aria-label="حذف">🗑</button></div>`;
-  d.innerHTML=`<div class="fade stack"><div class="card stack"><h2>📝 القوائم والمهام</h2><p class="sub" style="margin-top:-6px">اختر القائمة، عدّل البنود، واضغط حفظ. التعديل يطلع للموظفين على طول.</p>
-   <div class="edchips">${EDITABLE.map(id=>`<button class="edchip ${id===edSel?'on':''}" data-ed="${id}">${esc(byId[id].ar)}${sheetOV[id]?' ✎':''}</button>`).join('')}</div>
-   <div class="sub">يستخدمها: <b>${esc(rolesUsing(edSel)||'—')}</b></div></div>
-   <div class="card stack" id="edlist">${edItems.map((x,i)=>x.e==='#'
+  d.innerHTML=`<div class="fade stack">${shTabs()}${edNew?'':'<button type="button" class="btn pri cadd" data-lnew="1">＋ تشيك ليست جديدة</button>'}
+   <div class="card stack">${edNew?`<h3>تشيك ليست جديدة</h3>`:`<b>اختر القائمة اللي تعدّلها</b><div class="edchips">${EDITABLE.map(id=>`<button class="edchip ${id===edSel?'on':''}" data-ed="${id}">${esc(byId[id].ar)}</button>`).join('')}</div>`}
+   ${cu?`<div class="ctm"><label>اسم القائمة<input data-ln="ar" value="${esc(cu.ar||'')}" maxlength="50" placeholder="مثلاً: المستودع"></label><label>English (اختياري)<input data-ln="en" dir="ltr" value="${esc(cu.en===cu.ar?'':cu.en||'')}" maxlength="50"></label></div>`:''}
+   ${edNew?`<label class="lbl">ابدأ من<select id="ln_from"><option value="">قائمة فاضية</option>${EDITABLE.map(id=>`<option value="${id}" ${edNew.from===id?'selected':''}>نسخة من ${esc(byId[id].ar)}</option>`).join('')}</select></label>`:''}
+   <b>تطلع لأي مسمى؟</b><div class="chips">${ROLES.map(r=>`<button type="button" data-lr="${esc(r.id)}" class="${edRoles.includes(r.id)?'on':''}">${esc(r.ar)}</button>`).join('')}</div></div>
+   <div class="card stack" id="edlist"><b>البنود</b>${edItems.map((x,i)=>x.e==='#'
      ?`<div class="edrow edsec"><span class="edn">قسم</span><div class="edin"><input data-fa="${i}" value="${esc(x.a)}" placeholder="اسم القسم" maxlength="80"></div>${btns(i)}</div>`
      :`<div class="edrow"><span class="edn">${++n}</span><div class="edin"><input data-fa="${i}" value="${esc(x.a)}" placeholder="البند بالعربي" maxlength="160"><input data-fe="${i}" dir="ltr" value="${esc(x.e===x.a?'':x.e)}" placeholder="English (اختياري)" maxlength="160"></div>${btns(i)}</div>`).join('')}
    <div class="edadd"><button class="btn sm" data-add="item">＋ بند جديد</button><button class="btn sm" data-add="sec">＋ قسم</button></div></div>
    <div class="err" id="ed_e"></div>
-   <div class="edbar"><button class="btn pri" id="ed_s">حفظ التعديلات</button>${sheetOV[edSel]?'<button class="btn" id="ed_r">رجّع القائمة الأصلية</button>':''}</div>
-   <p class="sub">💡 البند الجديد يطلع للموظفين الهنود والبنغال بالإنجليزي، فاكتب الإنجليزي لو تقدر. القوائم القديمة المرسلة ما تتأثر.</p></div>`;
-  d.oninput=e=>{const t=e.target;if(t.dataset.fa!=null){edItems[+t.dataset.fa].a=t.value;edDirty=true}if(t.dataset.fe!=null){edItems[+t.dataset.fe].e=t.value;edDirty=true}};
-  d.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+   <div class="edbar"><button class="btn pri" id="ed_s">${edNew?'إضافة القائمة':'حفظ التعديلات'}</button>${edNew?'<button class="btn" id="ed_x">إلغاء</button>':cu?'<button class="btn badb" id="ed_d">حذف القائمة</button>':sheetOV[edSel]?'<button class="btn" id="ed_r">رجّع البنود الأصلية</button>':''}</div>
+   <p class="sub">💡 اكتب الإنجليزي لو تقدر، لأنه اللي يطلع للهنود والبنغال. القوائم المرسلة من قبل ما تتأثر.</p></div>`;if(same_){d.firstElementChild.classList.remove('fade');scrollTo(0,y_)}
+  d.onchange=e=>{if(view!=='sheets'||shTab!=='lists')return;if(e.target.id==='ln_from'){edNew.from=e.target.value;edItems=e.target.value?byId[e.target.value].items.map(x=>({e:x[0],a:x[1],p:x[2]||null})):[{e:'',a:''}];drawSheets()}};
+  d.oninput=e=>{const t=e.target;if(view!=='sheets'||shTab!=='lists')return;if(t.dataset.ln&&cu){cu[t.dataset.ln]=t.value;edDirty=true}if(t.dataset.fa!=null){edItems[+t.dataset.fa].a=t.value;edDirty=true}if(t.dataset.fe!=null){edItems[+t.dataset.fe].e=t.value;edDirty=true}};
+  d.onclick=async e=>{const b=e.target.closest('button');if(!b||view!=='sheets'||shTab!=='lists')return;
+    if(b.dataset.sht){if(b.dataset.sht===shTab)return;if((edDirty||edNew)&&edArm!=='tab'){edArm='tab';toast('فيه تعديلات ما انحفظت — اضغط مرة ثانية للتجاهل');return}edNew=null;edDirty=false;shTab=b.dataset.sht;rlE=null;openSheets();return}
+    if(b.dataset.lnew){if(edDirty&&edArm!=='new'){edArm='new';toast('فيه تعديلات ما انحفظت — اضغط مرة ثانية للتجاهل');return}edNew={ar:'',en:'',from:''};edRoles=[];edItems=[{e:'',a:''},{e:'',a:''},{e:'',a:''}];edDirty=false;edArm=null;drawSheets();scrollTo(0,0);return}
+    if(b.id==='ed_x'){edNew=null;edLoad();drawSheets();scrollTo(0,0);return}
+    if(b.dataset.lr){const i=edRoles.indexOf(b.dataset.lr);i>=0?edRoles.splice(i,1):edRoles.push(b.dataset.lr);b.classList.toggle('on',i<0);edDirty=true;return}
+    if(b.id==='ed_d'){if(edArm!=='del'){edArm='del';b.textContent='متأكد؟ اضغط مرة ثانية';return}b.disabled=true;const id=edSel;
+      try{await cfgSave(D=>{const c=D.sheets.find(x=>x.id===id);if(c)c.del=true;ROLES.forEach(r=>{if(r.sheets.includes(id))setRole(D,r.id,{sheets:r.sheets.filter(x=>x!==id)})})});edSel=EDITABLE[0];edLoad();drawSheets();scrollTo(0,0);toast('انحذفت القائمة')}catch(x){b.disabled=false;$('#ed_e').textContent='ما انحذفت — جرب مرة ثانية'}return}
     if(b.dataset.ed){if(b.dataset.ed===edSel)return;if(edDirty&&edArm!=='sw'+b.dataset.ed){edArm='sw'+b.dataset.ed;toast('فيه تعديلات ما انحفظت — اضغط مرة ثانية للتجاهل');return}edSel=b.dataset.ed;edLoad();drawSheets();scrollTo(0,0);return}
     const mv=(i,j)=>{const t=edItems[i];edItems[i]=edItems[j];edItems[j]=t;edDirty=true;drawSheets()};
     if(b.dataset.up!=null){const i=+b.dataset.up;if(i>0)mv(i,i-1);return}
@@ -2201,23 +2222,147 @@ function drawSheets(){const d=$('#dash');if(view!=='sheets')return;let n=0;
     if(b.id==='ed_s'){const er=$('#ed_e');er.textContent='';
       const items=edItems.map(x=>x.e==='#'?{e:'#',a:x.a.trim().slice(0,80)}:{e:(x.e||'').trim().slice(0,160)||x.a.trim().slice(0,160),a:x.a.trim().slice(0,160),...(x.p?{p:x.p}:{})}).filter(x=>x.a);
       if(!items.some(x=>x.e!=='#')){er.textContent='لازم يبقى بند واحد على الأقل';return}
-      b.disabled=true;const ov={...sheetOV,[edSel]:{items,ts:Date.now()}};
-      try{await db.doc('plan/sheets').set({ov,by:uid,ts:Date.now()});applySheets(ov);edLoad();drawSheets();toast('انحفظت ✓ — تطلع للموظفين الحين')}catch(x){b.disabled=false;er.textContent='ما انحفظت — جرب مرة ثانية'}return}
+      if(cu&&!String(cu.ar||'').trim()){er.textContent='اكتب اسم القائمة';return}
+      const id=edNew?newId('x_'):edSel,want=[...edRoles],isC=!!cu,base=!isC&&JSON.stringify(items.map(x=>[x.e,x.a]))===JSON.stringify(DEFI[id].map(x=>[x[0],x[1]]));b.disabled=true;
+      try{await cfgSave(D=>{if(isC){const o={id,ar:cu.ar.trim(),en:String(cu.en||'').trim(),items};const i=D.sheets.findIndex(x=>x.id===id);i>=0?D.sheets[i]={...D.sheets[i],...o}:D.sheets.push(o)}else if(base)delete D.ov[id];else D.ov[id]={items,ts:Date.now()};
+          ROLES.forEach(r=>{const has=r.sheets.includes(id),w=want.includes(r.id);if(has!==w)setRole(D,r.id,{sheets:w?[...r.sheets,id]:r.sheets.filter(x=>x!==id)})})});edNew=null;edSel=id;edLoad();drawSheets();toast('انحفظت ✓ — تطلع للموظفين الحين')}catch(x){b.disabled=false;er.textContent='ما انحفظت — جرب مرة ثانية'}return}
     if(b.id==='ed_r'){if(edArm!=='reset'){edArm='reset';b.textContent='متأكد؟ اضغط مرة ثانية';return}
-      b.disabled=true;const ov={...sheetOV};delete ov[edSel];
-      try{await db.doc('plan/sheets').set({ov,by:uid,ts:Date.now()});applySheets(ov);edLoad();drawSheets();toast('رجعت القائمة الأصلية ✓')}catch(x){b.disabled=false;$('#ed_e').textContent='ما انحفظت — جرب مرة ثانية'}return}
+      b.disabled=true;
+      try{await cfgSave(D=>{delete D.ov[edSel]});edLoad();drawSheets();toast('رجعت القائمة الأصلية ✓')}catch(x){b.disabled=false;$('#ed_e').textContent='ما انحفظت — جرب مرة ثانية'}return}
   }}
+/* ======================= job titles + checklists the owner adds himself (plan/sheets: ov, roles, sheets) ======================= */
+const BASE_ROLES=JSON.parse(JSON.stringify(ROLES));let cfgRaw='{}',cfg={roles:[],sheets:[]};
+function applyCfg(d){d=d&&typeof d==='object'?d:{};cfgRaw=JSON.stringify([d.ov||{},d.roles||[],d.sheets||[]]);cfg={roles:Array.isArray(d.roles)?d.roles:[],sheets:Array.isArray(d.sheets)?d.sheets:[]};
+  for(const c of cfg.sheets){if(!c||!/^x_[a-z0-9]{1,20}$/.test(c.id||''))continue;let s=byId[c.id];if(!s){s={id:c.id,custom:true};SHEETS.push(s);byId[c.id]=s}
+    s.ar=String(c.ar||'قائمة');s.en=String(c.en||c.ar||'Checklist');s.del=!!c.del;s.items=(c.items||[]).filter(x=>x&&(x.a||x.e)).map(x=>[String(x.e||x.a||''),String(x.a||x.e||''),x.p||null]);
+    const i=EDITABLE.indexOf(c.id);if(s.del){if(i>=0)EDITABLE.splice(i,1)}else if(i<0)EDITABLE.push(c.id)}
+  applySheets(d.ov||{});
+  const O=Object.fromEntries(cfg.roles.filter(r=>r&&r.id).map(r=>[r.id,r])),L=BASE_ROLES.map(b=>({...b,...(O[b.id]||{}),base:true}));
+  cfg.roles.forEach(r=>{if(r&&r.id&&!BASE_ROLES.some(b=>b.id===r.id))L.push({...r})});
+  L.forEach(r=>{r.sheets=(Array.isArray(r.sheets)?r.sheets:[]).filter(x=>byId[x]&&!byId[x].del)});
+  ROLES.length=0;ROLES.push(...L.filter(r=>!r.del));Object.keys(roleById).forEach(k=>delete roleById[k]);L.forEach(r=>{roleById[r.id]=r})}
+/* always merge into the newest copy so two edits never wipe each other */
+async function cfgSave(mut){const r=await db.doc('plan/sheets').get(),D=r.exists?clone(r.data()):{};D.ov=D.ov||{};D.roles=D.roles||[];D.sheets=D.sheets||[];mut(D);D.by=uid;D.ts=Date.now();await db.doc('plan/sheets').set(D);applyCfg(D)}
+const setRole=(D,id,o)=>{let r=D.roles.find(x=>x.id===id);if(!r){r={id};D.roles.push(r)}Object.assign(r,o)};
+const newId=p=>p+Date.now().toString(36);
+const stSheets=st=>[...new Set((st||[]).flatMap(r=>roleById[r]?roleById[r].sheets:[]))];
+const sameL=(a,b)=>[...(a||[])].sort().join('|')===[...(b||[])].sort().join('|');
+const pickable=()=>SHEETS.filter(s=>!s.del&&s.id!=='restroom');
+const shInfo=s=>s.type==='avg'?'كل ساعتين':s.type==='report'?'آخر اليوم':real(s)+' بند';
+const roleUsers=id=>roster.filter(p=>(p.st||[]).includes(id)||Object.values(p.w||{}).some(w=>w&&(w.st||[]).includes(id)));
+const clRow=(s,on,attr)=>`<label class="clk"><input type="checkbox" ${attr}="${esc(s.id)}" ${on?'checked':''}><span>${esc(s.ar)}</span><small>${esc(shInfo(s))}</small></label>`;
+
+/* ======================= the team: add / edit an employee on one screen ======================= */
+let crew=null,crewDone=null;
+const PRE={am:'06:30-15:00',pm:'15:30-00:00'};
+const fixedOf=(p,date)=>{const d=dowOf(date),w=p.w&&p.w[d],cl=w?w.cl:p.cl;return {st:[...((w?w.st:p.st)||[])],sh:(w&&w.sh)||p.sh||'am',tm:(w&&w.tm)||p.tm||'',off:p.off!=null&&p.off!==''&&Number(p.off)===d,...(cl?{cl:[...cl]}:{})}};
+function openCrew(){closeDash();dashDir();$('#emp').hidden=true;$('#dash').hidden=false;scrollTo(0,0);setTitle();crew=null;crewDone=null;crewScr='';drawCrew()}
+let crewScr='';function drawCrew(){const d=$('#dash');if(view!=='crew')return;const scr=crew?'f'+((crew.orig||{}).id||'new'):'l',y=scrollY;d.innerHTML=crew?crewForm():crewList();if(scr===crewScr){const f=d.querySelector('.fade');if(f)f.classList.remove('fade');stabsFix();scrollTo(0,y)}crewScr=scr;d.onclick=crewClick;d.oninput=crewInput;d.onchange=crewInput;stabsFix()}
+function crewList(){const t=today(),row=p=>{const L=onLeave(t,p.id),df=Object.keys(p.w||{}).length;
+    return `<button type="button" class="crow" data-copen="${esc(p.id)}"><span class="cav">${esc((p.ar||p.name||'؟').trim().slice(0,1))}</span><span class="cin"><b>${esc(p.ar||p.name)}</b><small>${esc((p.st||[]).map(x=>roleById[x]?roleById[x].ar:x).join(' + ')||'بدون مسمى')}</small><small>${esc(fmtTm(p.tm||PRE[p.sh||'am'],'ar'))}${p.off!=null&&p.off!==''?' · إجازته '+esc(DOW[p.off]):''}</small></span>${L?'<span class="pill p-off">إجازة</span>':!p.uid?'<span class="pill p-warn">ما سجّل</span>':!(p.st||[]).length?'<span class="pill p-bad">بدون مسمى</span>':''}<span class="cgo">‹</span></button>`};
+  const g=(k,h)=>{const L=roster.filter(p=>(p.sh||'am')===k);return L.length?`<div class="cgh">${h}<span>${L.length}</span></div><div class="card cbox">${L.map(row).join('')}</div>`:''};
+  return `<div class="fade stack">${crewDone?`<div class="card stack cdone"><b>✅ انضاف ${esc(crewDone.ar||crewDone.name)}</b><p class="sub" style="margin:0">أرسل له الرابط، يسوي حساب ويختار اسمه، وبعدها يطلع لك طلبه في «اليوم» تأكده.</p><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(crewMsg(crewDone))}">إرسال بالواتساب</a><button type="button" class="btn" data-ccopy="1">نسخ الرسالة</button></div>`:''}
+   <button type="button" class="btn pri cadd" data-cnew="1">＋ موظف جديد</button>${g('am','☀️ الصباح')}${g('pm','🌙 المساء')}
+   ${can('sheets')?'<button type="button" class="btn" data-cgo="sheets">📝 المسميات والتشيك ليست</button>':''}</div>`}
+const crewMsg=p=>{const u=location.origin+location.pathname;return `أهلاً ${p.ar||p.name} 👋\nموقع سمراء للموظفين:\n${u}\n1. اضغط «ما عندي حساب» وسجّل بإيميلك\n2. اضغط «دخول الموظفين» واختر اسمك\n3. انتظر التأكيد\n\nHi ${p.name||p.ar}, Samraa staff site:\n${u}\n1. Tap "New account" and sign up with your email\n2. Tap "Staff login" and choose your name\n3. Wait for approval`};
+function crewForm(){const C=crew,p=C.p,wd=C.day,W=wd!=null,ov=W?(p.w||{})[wd]:null,t=ov||p,off=v=>String(p.off??'')===String(v);
+  const roles=(T,a)=>`<div class="chips">${ROLES.map(r=>`<button type="button" data-${a}="${esc(r.id)}" class="${(T.st||[]).includes(r.id)?'on':''}">${esc(r.ar)}</button>`).join('')}</div>`;
+  const time=(T,s)=>{const [a,b]=String(T.tm||p.tm||PRE[T.sh||'am']).split('-');return `<div class="chips"><button type="button" data-cpre="am" data-s="${s}" class="${a+'-'+b===PRE.am?'on':''}">☀️ صباح 6:30 – 3:00</button><button type="button" data-cpre="pm" data-s="${s}" class="${a+'-'+b===PRE.pm?'on':''}">🌙 مساء 3:30 – 12:00</button></div><div class="ctm"><label>من<input type="time" data-ctf="${s}" value="${esc(a)}"></label><label>إلى<input type="time" data-ctt="${s}" value="${esc(b)}"></label></div>`};
+  const def=stSheets(p.st),cur=p.cl||def,one=(p.st||[]).length===1?roleById[p.st[0]]:null,rec=pickable().filter(s=>def.includes(s.id)||cur.includes(s.id)),oth=pickable().filter(s=>!rec.includes(s)),diff=!sameL(cur,def);
+  return `<div class="fade stack cform"><div class="chead"><button type="button" class="btn sm" data-cback="1">→ رجوع</button><h2>${C.isNew?'موظف جديد':esc(C.orig.ar||C.orig.name)}</h2></div>
+   <div class="card stack"><h3>الاسم</h3><div class="ctm"><label>بالعربي<input data-cf="ar" value="${esc(p.ar||'')}" maxlength="30"></label><label>English<input data-cf="name" dir="ltr" value="${esc(p.name||'')}" maxlength="30"></label></div></div>
+   <div class="card stack"><h3>المسمى الوظيفي</h3>${roles(p,'crole')}
+    ${C.addR?`<div class="cnewr"><input id="cr_n" placeholder="مثلاً: شيف حلويات" maxlength="40"><button type="button" class="btn sm pri" data-cradd="1">إضافة</button><button type="button" class="btn sm" data-crno="1">إلغاء</button></div>`:'<button type="button" class="link clink" data-crnew="1">＋ مسمى مو موجود بالقائمة</button>'}</div>
+   <div class="card stack"><h3>التشيك ليست</h3>${!(p.st||[]).length?'<p class="sub" style="margin:0">اختر المسمى أول، وتطلع لك قوائمه هنا.</p>':`<p class="sub" style="margin:0">${def.length?'هذي قوائم المسمى. شيل أو زِد اللي تبي.':'المسمى هذا ما له قوائم. اختر له من تحت، أو خله بدون.'}</p>
+    <div>${rec.map(s=>clRow(s,cur.includes(s.id),'data-ccl')).join('')}</div>${oth.length?`<details class="cmore" ${rec.length&&!C.more?'':'open'}><summary data-cmore="1">قوائم ثانية (${oth.length})</summary>${oth.map(s=>clRow(s,false,'data-ccl')).join('')}</details>`:''}
+    ${diff&&one?`<label class="clk csave"><input type="checkbox" data-csv="1" ${C.saveRole?'checked':''}><span>خلها أساسية لكل «${esc(one.ar)}»</span></label>`:''}`}</div>
+   <div class="card stack"><h3>الدوام</h3>${time(p,'base')}<h3 style="margin-top:6px">يوم الإجازة</h3><div class="chips"><button type="button" data-coff="" class="${off('')?'on':''}">بدون</button>${DOWORDER.map(x=>`<button type="button" data-coff="${x}" class="${off(x)?'on':''}">${DOW[x]}</button>`).join('')}</div></div>
+   <details class="card stack cdays" ${W||C.daysOpen?'open':''}><summary data-cdays="1"><b>يوم يختلف عن باقي الأيام؟</b><small>${Object.keys(p.w||{}).filter(x=>!off(x)).length?'مختلف: '+DOWORDER.filter(x=>(p.w||{})[x]&&!off(x)).map(x=>DOW[x]).join('، '):'اختياري'}</small></summary><div class="stack" style="margin-top:12px">
+    <div class="chips">${DOWORDER.filter(x=>!off(x)).map(x=>`<button type="button" data-cday="${x}" class="${String(wd)===String(x)?'on':''}">${DOW[x]}${(p.w||{})[x]?' •':''}</button>`).join('')}</div>
+    ${!W?'':!ov?`<p class="sub" style="margin:0">${DOW[wd]} نفس دوامه العادي.</p><button type="button" class="btn sm" data-cdmk="1">خله مختلف</button>`:`${time(ov,'day')}<b style="font-size:13.5px">مسماه يوم ${DOW[wd]}</b>${roles(ov,'cdrole')}<button type="button" class="link clink" data-cdrs="1">↺ رجّعه مثل باقي الأيام</button>`}</div></details>
+   <div class="err" id="c_e"></div>
+   <button type="button" class="btn pri" data-csavep="1">${C.isNew?'إضافة الموظف':'حفظ التعديلات'}</button>
+   ${C.isNew?'':`<button type="button" class="btn badb" data-cdel="1">${C.del?'متأكد؟ اضغط مرة ثانية للحذف':'حذف الموظف'}</button>`}</div>`}
+const shByTm=tm=>{const m=startMin(tm);return m!=null&&m<720?'am':'pm'};
+function crewInput(e){if(view!=='crew'||!crew)return;const x=e.target,p=crew.p,D=x.dataset;
+  if(D.cf){p[D.cf]=x.value;return}
+  if(e.type!=='change')return;
+  if(D.ctf||D.ctt){const s=D.ctf||D.ctt,T=s==='day'?p.w[crew.day]:p,a=$(`[data-ctf="${s}"]`).value,b=$(`[data-ctt="${s}"]`).value;if(toMin(a)==null||toMin(b)==null)return;T.tm=a+'-'+b;T.sh=shByTm(T.tm);if(s!=='day')crew.tmSet=true;drawCrew();return}
+  if(D.ccl){const def=stSheets(p.st),S=new Set(p.cl||def);x.checked?S.add(D.ccl):S.delete(D.ccl);p.cl=[...S];if(sameL(p.cl,def))delete p.cl;drawCrew();return}
+  if(D.csv)crew.saveRole=x.checked}
+async function crewClick(e){if(view!=='crew')return;const b=e.target.closest('button,summary');if(!b)return;const D=b.dataset,C=crew,p=C&&C.p;
+  if(D.cgo){go(D.cgo);return}
+  if(D.ccopy){try{await navigator.clipboard.writeText(crewMsg(crewDone));toast('انسخت ✓')}catch(x){toast('ما انسخت — استخدم الواتساب')}return}
+  if(D.cnew){crewDone=null;crew={isNew:true,p:{ar:'',name:'',st:[],sh:'am',tm:PRE.am,off:null},day:null};drawCrew();scrollTo(0,0);return}
+  if(D.copen){const o=roster.find(x=>x.id===D.copen);if(!o)return;crewDone=null;crew={orig:clone(o),p:clone(o),day:null,tmSet:true};if(!crew.p.tm)crew.p.tm=PRE[crew.p.sh||'am'];drawCrew();scrollTo(0,0);return}
+  if(!C)return;
+  if(D.cback){if(JSON.stringify(C.p)!==JSON.stringify(C.orig||{})&&!C.isNew&&!C.lv){const o=clone(C.orig);if(!o.tm)o.tm=PRE[o.sh||'am'];if(JSON.stringify(o)!==JSON.stringify(C.p)){C.lv=1;toast('فيه تعديلات ما انحفظت — اضغط رجوع مرة ثانية');return}}crew=null;drawCrew();scrollTo(0,0);return}
+  if(D.cmore){C.more=!b.parentElement.open;return}
+  if(D.cdays){C.daysOpen=!b.parentElement.open;if(!C.daysOpen)C.day=null;return}
+  if(D.crole){const i=p.st.indexOf(D.crole);i>=0?p.st.splice(i,1):p.st.push(D.crole);delete p.cl;C.saveRole=false;const f=(roleById[D.crole]||{}).shift;if(i<0&&f&&!C.tmSet){p.sh=f;p.tm=PRE[f]}drawCrew();return}
+  if(D.crnew){C.addR=true;drawCrew();$('#cr_n').focus();return}if(D.crno){C.addR=false;drawCrew();return}
+  if(D.cradd){const n=$('#cr_n').value.trim();if(!n)return;const same=ROLES.find(r=>r.ar===n);if(same){if(!p.st.includes(same.id))p.st.push(same.id);C.addR=false;drawCrew();return}
+    b.disabled=true;const id=newId('r_');try{await cfgSave(D2=>setRole(D2,id,{ar:n,sheets:[]}));p.st.push(id);delete p.cl;C.addR=false;C.more=true;C.saveRole=true;drawCrew();toast('انضاف المسمى ✓ — اختر قوائمه')}catch(x){b.disabled=false;toast('ما انحفظ — جرب مرة ثانية')}return}
+  if(D.cpre){const T=D.s==='day'?p.w[C.day]:p;T.sh=D.cpre;T.tm=PRE[D.cpre];if(D.s!=='day')C.tmSet=true;drawCrew();return}
+  if(D.coff!=null){p.off=D.coff===''?null:Number(D.coff);if(C.day!=null&&Number(C.day)===p.off)C.day=null;drawCrew();return}
+  if(D.cday!=null){C.day=C.day===Number(D.cday)?null:Number(D.cday);drawCrew();return}
+  if(D.cdmk){p.w=p.w||{};p.w[C.day]={st:[...p.st],sh:p.sh||'am',tm:p.tm||PRE[p.sh||'am'],...(p.cl?{cl:[...p.cl]}:{})};drawCrew();return}
+  if(D.cdrs){delete p.w[C.day];drawCrew();return}
+  if(D.cdrole){const T=p.w[C.day];T.st=T.st||[];const i=T.st.indexOf(D.cdrole);i>=0?T.st.splice(i,1):T.st.push(D.cdrole);delete T.cl;drawCrew();return}
+  if(D.cdel){if(!C.del){C.del=true;b.textContent='متأكد؟ اضغط مرة ثانية للحذف';return}b.disabled=true;try{await crewWrite(L=>L.filter(x=>x.id!==C.orig.id));toast('انحذف '+(C.orig.ar||C.orig.name));crew=null;drawCrew();scrollTo(0,0)}catch(x){b.disabled=false;toast('ما انحذف — جرب مرة ثانية')}return}
+  if(D.csavep)crewSave(b)}
+/* read the newest roster first, change one person, keep account links */
+async function crewWrite(fn){const r=await db.doc('roster/list').get(),L=fn(clone(r.exists?(r.data().people||[]):[]));await db.doc('roster/list').set({people:L,ts:Date.now()});roster=clone(L);draftR=clone(L);dirtyR=false;draft=null}
+async function crewSave(b){const C=crew,p=clone(C.p),er=$('#c_e');er.textContent='';p.ar=String(p.ar||'').trim();p.name=String(p.name||'').trim();if(!p.ar)p.ar=p.name;if(!p.name)p.name=p.ar;
+  if(!p.ar){er.textContent='اكتب الاسم';return}if(!(p.st||[]).length){er.textContent='اختر المسمى الوظيفي';return}
+  if(roster.some(x=>x.id!==(C.orig||{}).id&&(x.ar||x.name).trim()===p.ar)&&!C.dup){C.dup=true;er.textContent='فيه موظف بنفس الاسم — اضغط حفظ مرة ثانية إذا متأكد';return}
+  b.disabled=true;const old=C.orig;
+  try{
+    if(C.saveRole&&p.cl&&p.st.length===1){const id=p.st[0],cl=[...p.cl];await cfgSave(D=>setRole(D,id,{sheets:cl}));delete p.cl;Object.values(p.w||{}).forEach(w=>{if(w&&w.cl&&sameL(w.st,p.st)&&sameL(w.cl,cl))delete w.cl})}
+    if(old&&p.w)for(const k of Object.keys(p.w)){const w=p.w[k],ow=(old.w||{})[k];if(!w||!ow||JSON.stringify(w)!==JSON.stringify(ow))continue; /* untouched day: follow the parts that were the same as his usual */
+      if(sameL(w.st,old.st)&&sameL(w.cl||[],old.cl||[])){w.st=[...p.st];if(p.cl)w.cl=[...p.cl];else delete w.cl}
+      if((w.tm||'')===(old.tm||'')||!w.tm){if(!w.tm&&(w.sh||'am')!==(old.sh||'am'))continue;delete w.tm;w.sh=p.sh}
+      if(sameL(w.st,p.st)&&sameL(w.cl||[],p.cl||[])&&!w.tm&&w.sh===p.sh)delete p.w[k]}
+    if(p.w&&!Object.keys(p.w).length)delete p.w;
+    if(C.isNew)p.id=((p.name||'p').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'p')+'-'+Date.now().toString(36).slice(-4);
+    let found=false;await crewWrite(L=>{const N=L.map(x=>{if(x.id!==p.id)return x;found=true;const q={...p};if(x.uid)q.uid=x.uid;else delete q.uid;return q});if(!found)N.push(p);return N});
+    /* days that already have their own cover plan */
+    let cov=false;
+    try{const ds=[0,1,2,3,4,5,6,7].map(n=>addDays(today(),n));await Promise.all(ds.map(async dt=>{const r=await db.doc('plan/'+dt).get();if(!r.exists)return;const D=r.data()||{};if(!D.assign)return;const cur=D.assign[p.id],o=old&&fixedOf(old,dt);
+      if(cur&&!(o&&sameL(cur.st,o.off?[]:o.st)&&(cur.sh||'am')===o.sh&&!!cur.off===!!o.off&&(cur.tm||'')===(o.tm||''))){if(dt===today())cov=true;return}D.assign[p.id]=fixedOf(p,dt);await db.doc('plan/'+dt).set(D);ingestPlan(dt,D)}))}catch(x){}
+    toast(C.isNew?'انضاف ✓':cov?'انحفظ ✓ — بس اليوم له تغطية خاصة، عدّلها من «تغطية»':'انحفظ ✓ — يطلع له الحين');crewDone=C.isNew?p:null;crew=null;drawCrew();scrollTo(0,0)
+  }catch(x){b.disabled=false;er.textContent='ما انحفظ — تأكد من النت وجرب مرة ثانية'}}
+
+/* ======================= titles + checklists page ======================= */
+let shTab='roles',rlE=null,edNew=null,edRoles=null;
+function drawRoles(){const d=$('#dash');if(view!=='sheets')return;
+  const form=r=>`<div class="card stack rform"><h3>${r.id?'تعديل المسمى':'مسمى جديد'}</h3><div class="ctm"><label>بالعربي<input data-rf="ar" value="${esc(r.ar||'')}" maxlength="40"></label><label>English (اختياري)<input data-rf="en" dir="ltr" value="${esc(r.en||'')}" maxlength="40"></label></div>
+     <b>قوائمه</b><div>${pickable().map(s=>clRow(s,r.sheets.includes(s.id),'data-rcl')).join('')}</div><div class="err" id="r_e"></div><div class="edbar"><button type="button" class="btn pri" data-rsave="1">حفظ</button><button type="button" class="btn" data-rno="1">إلغاء</button>${r.id?'<button type="button" class="btn badb" data-rdel="1">حذف</button>':''}</div></div>`;
+  d.innerHTML=`<div class="fade stack">${shTabs()}${rlE&&!rlE.id?form(rlE):'<button type="button" class="btn pri cadd" data-rnew="1">＋ مسمى جديد</button>'}
+   ${ROLES.map(r=>{if(rlE&&rlE.id===r.id)return form(rlE);const U=roleUsers(r.id);return `<button type="button" class="card rcard" data-redit="${esc(r.id)}"><b>${esc(r.ar)}</b><span class="rls">${r.sheets.length?r.sheets.map(x=>`<i>${esc(byId[x].ar)}</i>`).join(''):'<em>بدون تشيك ليست</em>'}</span><small>${U.length?esc(U.map(p=>p.ar||p.name).join('، ')):'ما أحد عليه الحين'}</small></button>`}).join('')}</div>`;
+  d.oninput=e=>{if(view!=='sheets'||!rlE)return;const D=e.target.dataset;if(D.rf)rlE[D.rf]=e.target.value};
+  d.onchange=e=>{if(view!=='sheets'||!rlE)return;const D=e.target.dataset;if(D.rcl){const S=new Set(rlE.sheets);e.target.checked?S.add(D.rcl):S.delete(D.rcl);rlE.sheets=[...S]}};
+  d.onclick=async e=>{if(view!=='sheets')return;const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+    if(D.sht){shTab=D.sht;rlE=null;openSheets();return}
+    if(D.rnew){rlE={ar:'',en:'',sheets:[]};drawRoles();return}if(D.rno){rlE=null;drawRoles();return}
+    if(D.redit){rlE=clone(roleById[D.redit]);rlE.en=rlE.en||(ROLEN[rlE.id]||[])[0]||'';drawRoles();const f=$('.rform');if(f)f.scrollIntoView({block:'start'});scrollBy(0,-70);return}
+    if(D.rsave){const n=rlE.ar.trim(),er=$('#r_e');if(!n){er.textContent='اكتب المسمى';return}if(ROLES.some(r=>r.ar===n&&r.id!==rlE.id)){er.textContent='هذا المسمى موجود';return}b.disabled=true;
+      try{const id=rlE.id||newId('r_'),o={ar:n,en:rlE.en.trim(),sheets:rlE.sheets};await cfgSave(X=>setRole(X,id,o));rlE=null;drawRoles();toast('انحفظ المسمى ✓')}catch(x){b.disabled=false;er.textContent='ما انحفظ — جرب مرة ثانية'}return}
+    if(D.rdel){const U=roleUsers(rlE.id),er=$('#r_e');if(U.length){er.textContent='ما ينحذف وعليه موظفين: '+U.map(p=>p.ar||p.name).join('، ')+'. غيّر مسماهم أول.';return}if(!b.dataset.arm){b.dataset.arm=1;b.textContent='متأكد؟';return}b.disabled=true;
+      try{const id=rlE.id;await cfgSave(X=>setRole(X,id,{del:true,...(roleById[id].base?{}:{ar:roleById[id].ar,sheets:roleById[id].sheets})}));rlE=null;drawRoles();toast('انحذف المسمى')}catch(x){b.disabled=false;er.textContent='ما انحذف — جرب مرة ثانية'}return}}}
+const shTabs=()=>`<div class="seg2 shtabs"><button type="button" data-sht="roles" class="${shTab==='roles'?'on':''}">المسميات</button><button type="button" data-sht="lists" class="${shTab==='lists'?'on':''}">التشيك ليست</button></div>`;
+
 /* ======================= app shell: ☰ menu ======================= */
 const isOwnerF=()=>ownerFlag;
-const ADMIN_NAV=[['المتابعة',[['review','✅','مراجعة القوائم'],['staff','👥','الموظفين'],['plan','🗓️','التوزيع'],['teamv','👥','توزيع الموظفين'],['needs','🧰','احتياجات الفرع'],['month','🏆','ملخص الموظفين الشهري'],['reports','📋','التقارير اليومية'],['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين'],['sheets','📝','القوائم والمهام'],['closing','🧾','إقفال الكاشير']]],['الإدارة',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
-const TITLES={leaves:'الإجازات',needs:'احتياجات الفرع',teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'القوائم والمهام',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين',plan:'الموظفين',teamv0:'',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
+const ADMIN_NAV=[['شغل اليوم',[['review','✅','مراجعة القوائم'],['closing','🧾','إقفال الكاشير'],['reports','📋','التقارير اليومية'],['needs','🧰','احتياجات الفرع']]],['الفريق',[['staff','👥','الموظفين'],['plan','🗓️','الفريق والتغطية'],['teamv','👥','توزيع الموظفين'],['sheets','📝','المسميات والتشيك ليست'],['month','🏆','ملخص الموظفين الشهري']]],['الرسائل',[['staffmsg','📢','رسالة اليوم للموظفين'],['vipmsg','📣','المعلنين']]],['الأرقام',[['m_day','📊','المبيعات واليوم'],['m_month','📈','أداء الشهر'],['m_targets','🎯','الأهداف']]]];
+const TITLES={leaves:'الإجازات',needs:'احتياجات الفرع',teamv:'توزيع الموظفين',closing:'إقفال الكاشير',vipmsg:'المعلنين',sheets:'المسميات والتشيك ليست',staffmsg:'رسالة اليوم للموظفين',reports:'التقارير اليومية',review:'مراجعة القوائم',staff:'الموظفين',plan:'الموظفين',crew:'الموظفين',month:'ملخص الموظفين الشهري',m_day:'المبيعات واليوم',m_month:'أداء الشهر',m_targets:'الأهداف'};
 let view='home';
 function setTitle(){const t=$('#tbTitle');if(!t)return;t.textContent=TITLES[view]||({week:t_('weekSched'),home:t_('home'),checklist:t_('myChecklist'),team:t_('team'),me:t_('myDetails')}[view])||''}
 function renderDrawer(){
   const p=$('#dpanel'),showAdmin=isAdmin&&db;const who_=meMgr?`<div class="dwho"><b>${esc(meMgr.ar)}</b><small>${esc(meMgr.title)}</small></div>`:(staff&&staff.rid&&rosterById()[staff.rid]?`<div class="dwho"><b>${esc(lang==='ar'?rosterById()[staff.rid].ar:rosterById()[staff.rid].name)}</b></div>`:'');
   const item=(v,ic,l)=>`<button class="ditem ${view===v?'on':''}" data-go="${v}"><span>${ic}</span>${esc(l)}</button>`;
   p.innerHTML=`<div class="dtopp"><img src="${document.querySelector('.logo').src}" alt="سمراء"><button class="dclose" data-go="__close" aria-label="إغلاق">✕</button></div>${who_}
-   <div class="dgrp">${item('home','🏠',t_('home'))}${staff&&staff.rid&&!pureMgr()?item('checklist','📝',t_('myChecklist'))+item('team','👥',t_('team')):''}${meMgr&&isAdmin&&can('staff')?'':item('week','📅',t_('weekSched'))}${isOwnerF()&&!asMgr?item('asbassam','👁️','معاينة كبسام'):''}${isCloser()&&!myMgr()?item('closing','🧾','إقفال الكاشير'):''}${staff&&!pureMgr()?item('me','👤',t_('myDetails')):''}</div>
+   <div class="dgrp">${item('home','🏠',t_('home'))}${staff&&staff.rid&&!pureMgr()?item('checklist','📝',t_('myChecklist'))+(meMgr&&can('staff')?'':item('team','👥',t_('team'))):''}${meMgr&&isAdmin&&can('staff')?'':item('week','📅',t_('weekSched'))}${isOwnerF()&&!asMgr?item('asbassam','👁️','معاينة كبسام'):''}${isCloser()&&!myMgr()?item('closing','🧾','إقفال الكاشير'):''}${staff&&!pureMgr()?item('me','👤',t_('myDetails')):''}</div>
    ${showAdmin&&meMgr?ADMIN_NAV.map(([g,items])=>{const its=items.filter(x=>can(x[0])&&!(can('staff')&&(x[0]==='plan'||x[0]==='teamv')));return its.length?`<div class="dgl">${g}</div><div class="dgrp" dir="rtl">${its.map(x=>item(...x)).join('')}</div>`:''}).join(''):''}
    ${window.__logout?`<div class="dgrp" style="margin-top:10px">${item('__logout','🚪',lang==='ar'||!staff?'تسجيل خروج':(lang==='hi'?'लॉग आउट':lang==='bn'?'লগ আউট':'Log out'))}</div>`:''}
    ${isOwnerF()?`<div class="dgl">صاحب الرابط</div><div class="dgrp" dir="rtl">${item('__gate','🚪','معاينة شاشة الدخول (كأنك شخص جديد)')}</div>`:''}`;
@@ -2226,10 +2371,10 @@ function renderDrawer(){
 function openDrawer(){renderDrawer();const d=$('#drawer');document.documentElement.classList.add('noscroll');d.hidden=false;requestAnimationFrame(()=>d.classList.add('on'))}
 function closeDrawer(){const d=$('#drawer');d.classList.remove('on');document.documentElement.classList.remove('noscroll');setTimeout(()=>{d.hidden=true},rm?0:260)}
 /* staff hub: today's staff · distribution · weekly schedule share one menu entry, with tabs on top */
-const STABS=()=>{if(!(meMgr&&isAdmin&&can('staff')))return null;const t=[['staff','🧑‍🍳','اليوم']];if(can('plan'))t.push(['plan','🗓️','التوزيع']);else if(can('teamv'))t.push(['teamv','👥','التوزيع']);t.push(['week','📅','جدول الدوام']);return t};
+const STABS=()=>{if(!(meMgr&&isAdmin&&can('staff')))return null;const t=[['staff','🧑‍🍳','اليوم']];if(can('plan')){t.push(['crew','👥','الفريق'],['week','📅','الجدول'],['plan','🔁','تغطية']);return t}else if(can('teamv'))t.push(['teamv','👥','التوزيع']);t.push(['week','📅','جدول الدوام']);return t};
 function stabsFix(){const d=$('#dash');if(!d||d.hidden)return;const T=STABS(),on=T&&T.some(x=>x[0]===view);const ex=d.querySelector(':scope>.stabs');
   if(!on){if(ex)ex.remove();return}if(ex&&ex.dataset.v===view)return;if(ex)ex.remove();
-  const bar=document.createElement('div');bar.className='stabs';bar.dataset.v=view;bar.innerHTML=T.map(([v,ic,l])=>`<button type="button" class="${v===view?'on':''}" data-st="${v}">${ic} ${l}</button>`).join('');
+  const bar=document.createElement('div');bar.className='stabs';bar.dataset.v=view;bar.innerHTML=T.map(([v,ic,l])=>`<button type="button" class="${v===view?'on':''}" data-st="${v}">${T.length>3?'':ic+' '}${l}</button>`).join('');
   bar.onclick=e=>{const b=e.target.closest('[data-st]');if(b&&b.dataset.st!==view)go(b.dataset.st)};d.prepend(bar)}
 try{new MutationObserver(()=>stabsFix()).observe(document.getElementById('dash'),{childList:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
 function go(v){closeDrawer();
@@ -2249,6 +2394,7 @@ function go(v){closeDrawer();
   view=v;
   if(v==='staffmsg'){ensureMgr(openReport);return}
   if(v==='sheets'){ensureMgr(openSheets);return}
+  if(v==='crew'){ensureMgr(openCrew);return}
   if(v==='vipmsg'){ensureMgr(openVip);return}
   if(v==='closing'){if(isCloser()&&!myMgr())openClose();else ensureMgr(()=>openClose());return}
   if(v==='teamv'){ensureMgr(()=>openTeamV());return}
